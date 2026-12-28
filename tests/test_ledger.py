@@ -76,6 +76,8 @@ class TestFixturePipeline(unittest.TestCase):
         self.assertEqual(ev["overall"]["verdict"], "improved")
         self.assertEqual(ev["overall"]["delta_pct"], 4.2)
         self.assertEqual(ev["overall"]["primary_title"], "Bench Press (Barbell)")
+        self.assertEqual(ev["overall"]["coverage"], "1 of 1 affected lift measured; 0 Too early")
+        self.assertIn("1 of 1 affected lift measured; 0 Too early", ev["overall"]["headline"])
         ex = ev["exercises"][0]
         self.assertEqual(ex["e1rm"], {"before": 108.0, "after": 112.5, "delta_pct": 4.2,
                                       "n_before": 6, "n_after": 6})
@@ -101,7 +103,10 @@ class TestFixturePipeline(unittest.TestCase):
         self.assertEqual(ev["overall"]["verdict"], "too_early")
         self.assertEqual(ev["overall"]["headline"],
                          "Too early: Overhead Press (Barbell) has 2 eligible e1RM sessions after the change "
-                         "(need at least 3).")
+                         "(need at least 3). · 0 of 3 affected lifts measurable")
+        self.assertEqual(ev["overall"]["coverage"], "0 of 3 affected lifts measurable")
+        self.assertEqual(ev["overall"]["affected_lifts"], 3)
+        self.assertEqual(ev["overall"]["too_early_lifts"], 3)
         self.assertEqual([e["template_id"] for e in ev["exercises"]], ["0F4A7B19", "3C9E2F41", "5E7B90D2"])
         self.assertEqual([e["template_id"] for e in ev["excluded_exercises"]], ["8D21A6C3"])
         self.assertEqual(ev["exercises"][0]["verdict"], "too_early")
@@ -266,7 +271,8 @@ class TestSupersetIdReassignment(unittest.TestCase):
         self.assertEqual(v2["evidence"]["exercises"], [])
         self.assertEqual(v2["evidence"]["overall"]["verdict"], "too_early")
         self.assertEqual(v2["evidence"]["overall"]["headline"],
-                         "Snapshot payload changed; no structural diff, so there is nothing to score.")
+                         "Snapshot payload changed; no structural diff, so there is nothing to score."
+                         " · 0 of 0 affected lifts measurable")
         # Timeline, diff and evidence views all state the meaning of the empty diff.
         from program_ledger.report import (render_diff_panel, render_evidence_panel,
                                            render_timeline_panel)

@@ -611,6 +611,7 @@ def render_methods_panel() -> str:
           <li><strong>Rounding</strong>: {esc(m['rounding'])}</li>
           <li><strong>Adherence</strong>: {esc(m['adherence'])}</li>
           <li><strong>Minimum sample</strong>: {esc(m['min_sessions_scope'])}</li>
+          <li><strong>Working-set floor</strong>: {esc(m['min_sample_note'])}</li>
           <li><strong>Sample counts shown on each card</strong>: {esc(m['sample_counts'])}</li>
           <li><strong>Repeated exercise templates</strong>: {esc(m['exercise_key'])}</li>
           <li><strong>Control group</strong>: {esc(m['control'])}</li>
@@ -633,11 +634,11 @@ def render_methods_panel() -> str:
         <h3>Data, privacy and API use</h3>
         <ul>
           <li>Read-only scopes only: <code>read-routine</code>, <code>read-workout</code>, <code>read-exercise</code>, <code>read-profile</code>. Program Ledger never writes to Hevy.</li>
-          <li>No AI model or LLM is used; no body measurements, sleep, nutrition or media URLs are stored.</li>
-          <li>Refresh tokens are single-use and rotate; the new refresh token is stored before the new access token is used, and concurrent refreshes share one request.</li>
-          <li>Hevy returns 429 with an empty body and no Retry-After header. The client backs off 30 s, 60 s, 120 s and then pauses syncing with a retry time on screen.</li>
-          <li>Each user sees only their own data; nothing is aggregated across users, sold or shared.</li>
-          <li>Delete my data removes snapshots and tokens for the connected account; disconnecting in Hevy's “Apps and AI plugins” ends access immediately.</li>
+          <li>No AI model or LLM is used. This offline demo stores no personal data: body measurements, sleep, nutrition and media URLs are never requested or stored.</li>
+          <li>The offline client treats refresh tokens as single-use and rotating: the new refresh token is saved before the new access token is used, and concurrent refreshes share one request. These behaviours are tested against a stub transport; the live Hevy token endpoint is not called by this demo.</li>
+          <li>Hevy's API documentation says a rate-limited request gets HTTP 429 with an empty body and no Retry-After header. The offline client backs off 30 s, 60 s, 120 s and then pauses syncing with a retry time on screen; this is offline-tested.</li>
+          <li>This demo is built from one synthetic account. In the planned hosted service, each account's data sits in its own Ledger instance and nothing is aggregated across users, sold or shared; multi-tenant access control is not implemented in this offline package.</li>
+          <li>This offline demo stores nothing and has no account connection. Account deletion and in-app Disconnect endpoints are not implemented or deployed yet; disconnecting from Hevy's “Apps and AI plugins” ends an app's access on Hevy's side.</li>
         </ul>
       </section>
       <section>

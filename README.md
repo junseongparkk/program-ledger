@@ -14,7 +14,7 @@ version. Every comparison lists its numbers and the limits behind them.
 - **Snapshot identity.** Every routine is normalised to a schema-aligned canonical representation of the routine fields used by the ledger (aligned with the Hevy Public API Routine schema) and hashed with SHA-256.
 - **Deterministic diff.** Exercises added, removed or re-ordered; sets, rep ranges, rest, supersets, pinned notes, folder and title.
 - **Reconstruction.** Before you have two snapshots, `workout.routine_id` history shows structural changes. Higher weight or reps stays in a separate *progression* lane.
-- **“Did it work?”** Epley estimated 1RM, volume load, working sets, adherence, RPE and a control group from unchanged lifts. Thin data for a lift (fewer than 3 eligible e1RM sessions or fewer than 2 working sets on a side) returns **Too early**. No causal wording; every card lists its limits.
+- **“Did it work?”** Epley estimated 1RM, volume load, working sets, adherence, RPE and a control group from unchanged lifts. Thin data for a lift (fewer than 3 eligible e1RM sessions on a side, where an eligible e1RM session contains at least one eligible working set) returns **Too early**. Every summary states its measurement coverage, for example `Improved +4.2% estimated 1RM · Bench Press (Barbell) · 1 of 1 affected lift measured; 0 Too early` or `Too early: <reason> · 0 of 3 affected lifts measurable`. No causal wording; every card lists its limits.
 - **One-click demo.** One self-contained HTML report built from a synthetic 12-week training log (72 sessions, Push A with three snapshots, one Improved card, one Too early card). No account, no network, no AI model, no body measurements.
 
 The core engine, CLI, unit tests and offline QA gate run offline with the Python 3.12
@@ -27,17 +27,19 @@ check (`tools/ui_check.py`) additionally needs Playwright and Chromium.
 - **Live static site (GitHub Pages, `gh-pages` branch):**
   - https://junseongparkk.github.io/program-ledger/ : landing page
   - https://junseongparkk.github.io/program-ledger/demo/ : this sample report (offline copy)
-  - https://junseongparkk.github.io/program-ledger/connect/ : Connect with Hevy
+  - https://junseongparkk.github.io/program-ledger/connect/ : Hevy authorization flow preview (connection is not yet enabled)
   - https://junseongparkk.github.io/program-ledger/oauth/callback : registered redirect URI. GitHub Pages serves `/oauth/callback/`; the slash-less form gets a 301 to it with the query string preserved.
   - https://junseongparkk.github.io/program-ledger/privacy/ : privacy policy
-  - https://junseongparkk.github.io/program-ledger/healthz : `{"status":"ok","service":"program-ledger"}`
-- **Hevy OAuth app:** `Program Ledger` (Development; up to 10 test accounts; 0 connected).
+  - https://junseongparkk.github.io/program-ledger/healthz : static deployment marker, body `{"status":"ok","service":"program-ledger"}`
+- **Hevy OAuth app:** `Program Ledger` (Development; up to 10 test accounts; 0 connected). Dashboard status checked: 2026-12-28 (UTC); the test-account limit and connected count are console state and can change.
   - Client ID: `33b7bc137ab24b15a4dbf2f8eb8c03fd`
   - Redirect URI (1 registered, up to 5 allowed): `https://junseongparkk.github.io/program-ledger/oauth/callback` (no trailing slash)
   - Scopes: `read-routine`, `read-workout`, `read-exercise`, `read-profile` (read-only)
   - Authorize endpoint: `https://hevy.com/oauth/authorize` · Token endpoint: `https://hevy.com/api/token`
-- **Static vs server boundary.** The live site is static HTML on GitHub Pages. It runs no server, keeps no database and sets no cookie. `/connect/` creates a random state value in the browser and sends the visitor to Hevy's consent screen. `/oauth/callback` is a static page that reports the outcome: access declined, an error, or "Hevy approved: one more step". It does not exchange the authorization code for tokens and stores nothing.
+- **Static vs server boundary.** The live site is static HTML on GitHub Pages. It runs no server, keeps no database and sets no cookie. `/connect/` is labelled `Preview Hevy authorization flow`: it creates a random state value in browser sessionStorage and sends the visitor to Hevy's consent screen, and it states that account connection is not yet enabled. `/oauth/callback` is a static page that reports the outcome: access declined, an error, or `Approval received; account connection is not available in this preview`. It does not exchange the authorization code for tokens and stores nothing.
 - **Not deployed:** the hosted OAuth server (server-side code exchange at `/oauth/callback`, state storage, encrypted token storage, session cookie, sync pipeline, "Delete my data" and "Disconnect" endpoints, Postgres) is designed but not implemented or deployed yet, and it is not part of this repository.
+
+**`/healthz` is a static deployment marker** served by GitHub Pages. It confirms that the marker file is published; it does not probe a backend, database, OAuth service or sync worker. No hosted backend is currently deployed.
 
 ---
 
@@ -84,8 +86,9 @@ Sample data (synthetic, clearly labelled):
 | **Pull A** | one snapshot, 24 sessions, progression lane |
 | **Legs A** | one snapshot, 12 sessions, progression lane |
 
-- **Did it work? (v2, Bench Press)** → **Improved +4.2% estimated 1RM** (108.0 → 112.5 kg; 6 routine sessions and 6 eligible e1RM sessions on each side), volume load −1.1%, working sets 3 → 4, RPE 8.5 → 8.5, control group unchanged (median 0%, 3 eligible unchanged lifts), six stated caveats.
-- **Did it work? (v3, three affected lifts)** → **Too early: Overhead Press (Barbell) has 2 eligible e1RM sessions after the change (need at least 3)**. The unchanged Bench Press lift there is 6 vs 2 eligible sessions, so it is listed as descriptive only and left out of the control median and flag.
+- **Did it work? (v2, Bench Press)** → **Improved +4.2% estimated 1RM · Bench Press (Barbell) · 1 of 1 affected lift measured; 0 Too early** (108.0 → 112.5 kg; 6 routine sessions and 6 eligible e1RM sessions on each side), volume load −1.1%, working sets 3 → 4, RPE 8.5 → 8.5, control group unchanged (median 0%, 3 eligible unchanged lifts), six stated caveats.
+- **Did it work? (v3, three affected lifts)** → **Too early: Overhead Press (Barbell) has 2 eligible e1RM sessions after the change (need at least 3). · 0 of 3 affected lifts measurable**. The unchanged Bench Press lift there is 6 vs 2 eligible sessions, so it is listed as descriptive only and left out of the control median and flag.
+- **Descriptive, not causal.** Every evidence card shows its `confidence: descriptive, not causal` line and the eligible e1RM session counts for each lift it scores; the overall summary adds how many of the affected lifts could be measured.
 - **Verify** in the diff view recomputes the snapshot SHA-256 in your browser from the canonical JSON and compares it with the stored hash. Verify checks that the exported canonical JSON matches its SHA-256 digest. It does not independently prove who captured the snapshot or when.
 - **Open methods** states every formula, window, threshold, exclusion rule and API behaviour.
 
@@ -187,6 +190,7 @@ ea88d166a95e5dc84602826a46cda55234498feb4ac28dd486bc2bb1ea506aa2
 
 - Alignment: exercises keyed by `exercise_template_id` with an occurrence ordinal. A key present in both versions is the same exercise, so added / removed / matched apart come out of the key match directly.
 - Occurrence key through the pipeline: every change carries `exercise_template_id` and `exercise_occurrence` (the zero-based occurrence ordinal). `affected_exercises()`, the evidence series, workout matching and the control group all use the same `(exercise_template_id, occurrence)` key. When a template appears twice in a routine, only the changed occurrence is scored, the other occurrence stays in the control group on its own, and the second occurrence is labelled “(occurrence 2)” in change rows and evidence cards.
+- Occurrence ordinals are positional, not persistent IDs: `(exercise_template_id, occurrence)` distinguishes repeated templates by their order within a routine, not by a stable exercise-instance ID. When a repeated template is inserted or removed before another occurrence, positions shift and historical identity can be ambiguous. Hevy's API provides no stable exercise-instance ID, so the ledger reports matches by position and does not claim a stable identity; read an occurrence's series across such an edit with caution.
 - Empty diff on a new snapshot: when the payload changed but the diff has no structural difference (for example a re-issued `superset_id`), `summarize()` reports “Snapshot payload changed; no structural diff” (`payload_changed_no_structural_diff: true`) and the timeline, diff view and evidence card say so instead of leaving an unexplained empty diff.
 - Re-ordering: reported for the smallest set of exercises that moved (outside a Longest Increasing Subsequence of matched positions).
 - Supersets: compared by group membership (a group needs ≥ 2 members), never by the arbitrary `superset_id` number. A re-issued `superset_id` (same members, different number) is an empty diff while the snapshot hash changes (see “How the snapshot hash works”).
@@ -226,38 +230,47 @@ Change kinds: `routine_renamed`, `folder_moved`, `exercise_added`, `exercise_rem
 | Windows | Before: up to the 6 most recent routine sessions in the 28 days before the change. After: first 6 routine sessions in the 28 days after, up to the as-of date |
 | Median | odd count → middle value; even count → mean of the two middle values |
 | Rounding | per-session estimated 1RM and volume load rounded half-up to 0.1; window medians rounded half-up to 0.1. Percent change = (after − before) ÷ before × 100, computed on the rounded medians and rounded half-up to 0.1. The verdict, the control-group median and the control-group flag use those same rounded figures |
-| Minimum | ≥ 3 eligible e1RM observation sessions for that exercise on each side and ≥ 2 working sets for the exercise on each side; otherwise too_early (checked before any verdict). An eligible e1RM session is a window session where that exercise was logged with at least one eligible working set; the routine session count alone never qualifies a lift |
+| Minimum | ≥ 3 eligible e1RM observation sessions for that exercise on each side, checked before any verdict; otherwise too_early. An eligible e1RM session is a window session where that exercise was logged with at least one eligible working set (type normal or failure, weight > 0, 1–12 reps); the routine session count alone never qualifies a lift. A separate 2-working-set floor counts all working sets on that side (set types normal or failure, including sets above 12 reps that cannot produce an estimated 1RM) and is evaluated first as an explicit field-level guard. Because every eligible e1RM session contains at least one eligible working set, 3 eligible e1RM sessions already imply at least 3 working sets: once the session minimum is met the working-set floor cannot trigger, and it only supplies a specific reason when fewer than 2 working sets were logged on a side |
 | Sample counts | Each exercise card reports three counts per side: routine sessions in the window sample, exercise sessions that logged that exercise, and eligible e1RM sessions |
 | Verdict (per affected lift) | too_early first, then improved when median estimated 1RM change ≥ +2.0%; regressed when ≤ −2.0%; flat (shown as “No clear change”) when > −2.0% and < +2.0% |
-| Overall verdict | too_early if no affected lift has enough data; mixed if at least one measured lift is improved and at least one other measured lift is regressed; otherwise improved or regressed if any measured lift is improved or regressed; otherwise flat (No clear change) |
+| Overall verdict | too_early if no affected lift has enough data; mixed if at least one measured lift is improved and at least one other measured lift is regressed; otherwise improved or regressed if any measured lift is improved or regressed; otherwise flat (No clear change). A measured lift has a verdict of Improved, Regressed or No clear change; every other affected lift counts as Too early. The summary always states its measurement coverage: `Improved +4.2% estimated 1RM · Bench Press (Barbell) · 1 of 1 affected lift measured; 0 Too early`, `Mixed across affected lifts (…) · 2 of 3 affected lifts measured (1 Improved, 1 Regressed); 1 Too early`, or `Too early: <reason> · 0 of 3 affected lifts measurable`. The same headline appears on the card and on the timeline |
 | Adherence | sessions in the 28-day window ÷ weeks covered (clipped to first logged session and to as-of) |
 | Control | exercises in the same routine trained on both sides of the change that the change did not touch and that have eligible weighted sets on each side; a lift is identified by `(exercise_template_id, occurrence)`, so an untouched first occurrence of a repeated template stays a control candidate when a later occurrence is changed. A control lift enters the control median and flag only with ≥ 3 eligible e1RM sessions on each side; one with fewer is shown as descriptive only (n=X vs n=Y) and left out of the median and flag. Flagged when the overall verdict is improved or regressed and an eligible unchanged lift moves in the same direction as the primary affected lift (the measured lift with the largest absolute change) by ≥ max(2.0%, 50% of that lift's percent change). A flagged control lift means the change is not isolated evidence. The card lists candidates, eligible, descriptive-only and excluded counts with the reason for each exclusion |
-| Repeated templates | exercises are matched by `(exercise_template_id, occurrence)` in the diff, affected-exercise split, evidence series, workout exercises and control group. Each occurrence has its own series and sample counts; the second occurrence is labelled “(occurrence 2)”. An unchanged occurrence stays eligible for the control group |
+| Repeated templates | exercises are matched by `(exercise_template_id, occurrence)` in the diff, affected-exercise split, evidence series, workout exercises and control group. Each occurrence has its own series and sample counts; the second occurrence is labelled “(occurrence 2)”. An unchanged occurrence stays eligible for the control group. The occurrence ordinal is a position within the routine, not a persistent exercise-instance ID: when a repeated template is inserted or removed before another occurrence, positions shift and historical identity can be ambiguous. The API provides no stable exercise-instance ID, so the ledger matches by position and does not claim a stable identity |
 | Language | no causal wording; the guard in `language.py` fails the build if a phrase like “proves”, “caused”, “due to”, “led to” appears |
 
 ---
 
 ## Hevy API alignment
 
-Read-only scopes requested (never more): `read-routine`, `read-workout`, `read-exercise`, `read-profile`.
+Every API statement below is tagged by how it is known: an official contract, something observed in this project, or a defensive implementation assumption. Read-only scopes requested (never more): `read-routine`, `read-workout`, `read-exercise`, `read-profile`.
 
-| Purpose | Endpoint | Notes |
+| Kind | What it covers here | Source and date |
+|---|---|---|
+| Official contract | Endpoints, response wrappers, `pageSize` caps, workout event shape, rate limits | Hevy Public API OpenAPI 0.0.1 (`https://developers.hevy.com/openapi.json`, fetched 2026-12-27 UTC; 49,523 bytes, 18 paths, SHA-256 `a1e560a1e2626b74eb0cd633289e79056596f874df957b5b7826148d96c886e3`) and the developer pages `developers.hevy.com/authentication` and `/rate-limits` (read 2026-12-27 UTC). `tests/test_openapi_alignment.py` checks the fixture and canonical forms field-for-field against schema 0.0.1 |
+| Observed in this project | OAuth authorize screen for the Development app: four read-only scopes shown; Cancel returns `?error=access_denied`; 0 of 10 test accounts connected; portal authorize endpoint `https://hevy.com/oauth/authorize`, token endpoint `https://hevy.com/api/token` | Hevy OAuth console and consent screen, checked 2026-12-28 UTC. No authenticated API call has been made yet: no account is connected and no hosted server exists |
+| Offline-tested behaviour | Every response-handling rule under “Client behaviour” | `program_ledger/hevy_client.py` and `tests/test_client.py`, run against a stub transport with no network |
+| Defensive assumption | Clamping `pageSize`, ignoring `Retry-After` with fixed backoff, one retry on 5xx or network error | Implementation choice in `hevy_client.py`; revisit when an observed response or a contract change shows different behaviour |
+
+Contract endpoints (OpenAPI 0.0.1, checked 2026-12-27 UTC):
+
+| Purpose | Endpoint | Contract notes |
 |---|---|---|
 | Profile / display units | `GET /v1/user/info` | response wrapped in `{data: …}` |
-| Routines | `GET /v1/routines`, `GET /v1/routines/{routineId}` | `pageSize` max 10; no routine history from the API |
+| Routines | `GET /v1/routines`, `GET /v1/routines/{routineId}` | `pageSize` max 10; the API returns the current routine only, no history |
 | Folders | `GET /v1/routine_folders` | `pageSize` max 10 |
 | Workouts backfill | `GET /v1/workouts`, `GET /v1/workouts/count` | `pageSize` max 10, newest first |
-| Incremental | `GET /v1/workouts/events?since=` | updated carries the full workout, deleted carries `id` + `deleted_at` |
+| Incremental | `GET /v1/workouts/events?since=` | `updated` carries the full workout, `deleted` carries `id` + `deleted_at` |
 | Templates | `GET /v1/exercise_templates` | `pageSize` max 100 |
 
-Client behaviour in `hevy_client.py` (all offline-tested):
+Client behaviour in `hevy_client.py` (all offline-tested against a stub transport; the basis for each rule in brackets):
 
-- `pageSize` is clamped to the documented cap for the endpoint.
-- **429** has an empty body and no `Retry-After` header → fixed backoff 30 s → 60 s → 120 s, then `SyncPaused` with a retry time 300 s later. A `Retry-After` header is ignored rather than relied on.
-- 5xx / network error → one retry, then a sync error.
-- **401** → one refresh; refresh tokens are single-use: the rotated refresh token is persisted before the new access token is used, and concurrent 401s share one refresh (single flight). A failed refresh raises `ReconnectRequired`.
-- Rate window: process-local fixed 5-minute window, 1,000 requests.
-- JSON is parsed with NaN/Infinity rejected (`strict_json_loads`).
+- `pageSize` is clamped to the documented cap for the endpoint. [contract]
+- **429**: the rate-limits page documents an empty body and no `Retry-After` header [contract] → fixed backoff 30 s → 60 s → 120 s, then `SyncPaused` with a retry time 300 s later. A `Retry-After` header is ignored rather than relied on [defensive assumption]; the client will honour it only after an observed response or a contract change shows the header is sent.
+- 5xx / network error → one retry, then a sync error. [defensive assumption]
+- **401** → one refresh; refresh tokens are single-use: the rotated refresh token is persisted before the new access token is used, and concurrent 401s share one refresh (single flight). A failed refresh raises `ReconnectRequired`. [contract for the refresh flow; the rotation order is offline-tested, since the real token endpoint is never called]
+- Rate window: process-local fixed 5-minute window, 1,000 requests. [contract: 1,000 requests per 5 minutes per IP, fixed window; the process-local counter is the implementation]
+- JSON is parsed with NaN/Infinity rejected (`strict_json_loads`). [defensive assumption]
 
 Not used: any write endpoint, body measurements, pinned notes endpoints (notes arrive embedded in routines), media URLs, AI/LLM services.
 
@@ -265,10 +278,12 @@ Not used: any write endpoint, body measurements, pinned notes endpoints (notes a
 
 ## Privacy & security notes
 
-- Data minimised: profile display fields, routine snapshots, workout cache without `media`, exercise templates.
-- No AI model or LLM; data is never used to train models; nothing is aggregated across users, sold or shared.
-- Deletion: deleting a connected account removes its snapshots and tokens; disconnecting in Hevy's “Apps and AI plugins” ends access immediately.
-- Secrets (client secret, tokens) are server-side only; nothing secret is stored in this repository.
+- **Current preview stores nothing.** The live GitHub Pages site is static HTML: no server, no database, no cookie, no token storage. `/connect/` creates a random state value in the browser's `sessionStorage` (32 bytes, lifetime of the tab) and sends the visitor to Hevy's consent screen. `/oauth/callback` reads the query string and shows the outcome. No authorization code is exchanged, and no personal training data is collected.
+- **Data minimisation (planned hosted service).** When the hosted OAuth service is deployed, it is intended to store only profile display fields, routine snapshots, a workout cache without `media`, and exercise templates.
+- **No AI model or LLM.** Data is never used to train models; nothing is aggregated across users, sold or shared.
+- **Deletion and revocation (current preview).** The current GitHub Pages preview does not exchange OAuth codes, store access or refresh tokens, or persist connected-account data. Account-level “Delete my data” and in-app “Disconnect” endpoints are not yet implemented or available. The synthetic demo contains no personal training data. This section will be updated when the hosted backend and its deletion workflow are deployed.
+- **What the hosted service will publish before it stores data:** the deletion scope (snapshots, workout cache, refresh and access tokens, logs, backups), how soon each is removed, failure and retention exceptions, and the difference between disconnecting and deleting.
+- **Secrets.** No client secret or access/refresh token is stored in this repository or by the current static preview. The future hosted OAuth service is intended to keep secrets and tokens server-side; that service has not yet been deployed.
 
 ---
 
@@ -284,8 +299,9 @@ by this package.
 |---|---|---|---|
 | Read-only API use | `program_ledger/hevy_client.py` exposes only `get` / `get_all_pages` (`GET /v1/user/info`, `/v1/routines`, `/v1/routine_folders`, `/v1/workouts`, `/v1/workouts/events`, `/v1/exercise_templates`, `/v1/workouts/count`); `tests/test_hard_rules.py::TestApiAndTermsAlignment` | The offline client issues no write request and the demo names only the four read scopes. | OAuth app scope registration and the hosted server's token request are outside this package. |
 | Refresh token rotation | `hevy_client.py` `TokenStore.save` (persists the rotated refresh token first) and `HevyClient._refresh` (single-flight lock) | `tests/test_client.py::TestRefresh::test_401_refreshes_once_and_retries` asserts save order `(refresh, new)` then `(access, new)`; `test_single_flight_refresh_across_threads` asserts one refresh across concurrent 401s. | The real Hevy token endpoint is never called; a transport stub is used. |
-| Deletion of workouts | `hevy_client.apply_workout_events` and `Ledger.apply_events` handle `deleted` events; deleted workouts leave timelines and evidence | `tests/test_client.py::TestParsing::test_deleted_event_without_timestamp_still_deletes`; `tests/test_ledger.py::TestFixturePipeline::test_events_delete_workout_and_shrink_evidence`. | Account-level “Delete my data” (snapshots + tokens) is a hosted-app operation; no server or token store is included here. |
-| Per-account isolation | Each `Ledger` instance holds one account's snapshots and workouts in memory; nothing is aggregated across accounts | The demo is built from one synthetic account only. | Multi-tenant storage keys, server separation and access control are outside this package. |
+| Deletion of workouts | `hevy_client.apply_workout_events` and `Ledger.apply_events` handle `deleted` events; deleted workouts leave timelines and evidence | `tests/test_client.py::TestParsing::test_deleted_event_without_timestamp_still_deletes`; `tests/test_ledger.py::TestFixturePipeline::test_events_delete_workout_and_shrink_evidence`. | Account-level “Delete my data” (snapshots + tokens) is a hosted-app operation; it is not implemented or deployed, and no server or token store is included here. |
+| In-memory single-ledger separation (offline core) | Each `Ledger` instance holds one account's snapshots and workouts in memory; nothing is aggregated across accounts | The demo is built from one synthetic account only. This shows per-instance data separation in the offline core, not hosted multi-tenant isolation. | Hosted authorization and access control (tenant storage keys, server separation, row-level access control) are not implemented or tested here; they will be added as separate test evidence when the hosted server exists. |
+| Measurement coverage in the overall verdict | `evidence.py` sets `overall.coverage`, `affected_lifts`, `measured_lifts` and `too_early_lifts`, and appends the coverage phrase to every overall headline | `tests/test_evidence.py::TestVerdicts` asserts the coverage string for measured, mixed and Too early cards; `tests/test_ledger.py::TestFixturePipeline` asserts it for the fixture's v2 (`1 of 1 affected lift measured; 0 Too early`) and v3 (`0 of 3 affected lifts measurable`) cards | None in the offline core. |
 | No AI model or LLM | Standard library only; the demo page makes no network requests | `qa_check.py` and `tools/ui_check.py` assert zero external references and zero external requests. | None. |
 
 ---
@@ -312,9 +328,24 @@ The submission archive includes a `qa_logs/` folder with the captured console ou
 tests, `cli replay`, `cli demo`, `tools/ui_check.py`, `qa_check.py`, a per-snapshot SHA-256
 recomputation, the environment details, and a SHA-256 manifest of the archive contents. Each log
 header records the UTC start time and the SHA-256 source digest of the repository files it ran
-against. The UI check log states whether headless Chromium actually ran or the check was skipped.
+against. The environment log records the Python, Playwright and Chromium versions, the Git commit
+SHA of the repository the logs were captured from, and whether the working tree was clean. The UI
+check log states whether headless Chromium actually ran or the check was skipped.
 The archive file's own SHA-256 is recorded beside the ZIP as `Program_Ledger_Submission_JunseongPark.zip.sha256`
 (it cannot be embedded inside the archive without changing its own digest).
+
+Release evidence is captured in this order, so a release gate cannot pass with a skipped UI check:
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 -m program_ledger.cli replay
+python3 qa_check.py --require-ui
+```
+
+Alongside the archive, keep the Git commit SHA and clean working-tree status from the environment
+log, the Python, Playwright and Chromium versions, the UTC start time and exit code in every log
+header, and whether the UI step ran (`ALL PASS`) or was skipped (`ALL PASS (UI SKIPPED)`, which
+`--require-ui` turns into a failure).
 
 ---
 

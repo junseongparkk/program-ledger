@@ -101,6 +101,9 @@ class TestVerdicts(unittest.TestCase):
         self.assertEqual(r["overall"]["verdict"], "improved")
         self.assertEqual(r["overall"]["delta_pct"], 3.8)
         self.assertIn("Improved +3.8%", r["overall"]["headline"])
+        self.assertEqual(r["overall"]["coverage"], "1 of 1 affected lift measured; 0 Too early")
+        self.assertEqual(r["overall"]["measured_lifts"], 1)
+        self.assertEqual(r["overall"]["too_early_lifts"], 0)
         self.assertEqual(ex["routine_sessions"], {"before": 6, "after": 6})
         self.assertEqual(ex["exercise_sessions"], {"before": 6, "after": 6})
         self.assertEqual(ex["eligible_e1rm_sessions"], {"before": 6, "after": 6})
@@ -142,6 +145,8 @@ class TestVerdicts(unittest.TestCase):
         self.assertEqual(r["exercises"][1]["verdict"], "regressed")
         self.assertEqual(r["overall"]["verdict"], "mixed")
         self.assertIn("Mixed across affected lifts", r["overall"]["headline"])
+        self.assertEqual(r["overall"]["coverage"],
+                         "2 of 2 affected lifts measured (1 Improved, 1 Regressed); 0 Too early")
         self.assertIsNone(r["overall"]["delta_pct"])
 
     def test_improved_plus_flat_overall_is_improved(self):
@@ -163,7 +168,9 @@ class TestTooEarly(unittest.TestCase):
         self.assertEqual(r["exercises"][0]["verdict"], "too_early")
         self.assertEqual(r["overall"]["verdict"], "too_early")
         self.assertEqual(r["overall"]["headline"],
-                         "Too early: Bench has 2 eligible e1RM sessions after the change (need at least 3).")
+                         "Too early: Bench has 2 eligible e1RM sessions after the change (need at least 3)."
+                         " · 0 of 1 affected lift measurable")
+        self.assertEqual(r["overall"]["coverage"], "0 of 1 affected lift measurable")
         self.assertEqual(r["windows"]["sample_sessions"], {"before": 6, "after": 2})
 
     def test_fewer_than_three_sessions_before(self):
@@ -172,7 +179,8 @@ class TestTooEarly(unittest.TestCase):
         r = build(BENCH_AFFECTED, before, after)
         self.assertEqual(r["overall"]["verdict"], "too_early")
         self.assertEqual(r["overall"]["headline"],
-                         "Too early: Bench has 2 eligible e1RM sessions before the change (need at least 3).")
+                         "Too early: Bench has 2 eligible e1RM sessions before the change (need at least 3)."
+                         " · 0 of 1 affected lift measurable")
 
     def test_new_exercise_explains_no_baseline(self):
         affected = [{"template_id": "INC", "title": "Incline", "kinds": ["exercise_added"]}]
@@ -448,7 +456,8 @@ class TestPerExerciseSampleFeedback(unittest.TestCase):
         self.assertEqual(ex["eligible_e1rm_sessions"], {"before": 1, "after": 3})
         self.assertEqual(ex["reason"],
                          "Too early: Bench has 1 eligible e1RM session before the change (need at least 3).")
-        self.assertEqual(r["overall"]["headline"], ex["reason"])
+        self.assertEqual(r["overall"]["headline"], ex["reason"] + " · 0 of 1 affected lift measurable")
+        self.assertEqual(r["overall"]["coverage"], "0 of 1 affected lift measurable")
         self.assertIsNone(r["overall"]["delta_pct"])
         # The raw figures stay in the JSON, but the verdict is refused.
         self.assertEqual(ex["e1rm"]["delta_pct"], 3.8)
