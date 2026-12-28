@@ -77,7 +77,7 @@ def _set_text(s: dict) -> str:
     elif s.get("distance_meters") is not None:
         core = f"{fmt_num(s['distance_meters'])} m"
     else:
-        core = "—"
+        core = "n/a"
     prefix = {"warmup": "warm-up ", "dropset": "drop ", "failure": "failure "}.get(s.get("type"), "")
     return prefix + core
 

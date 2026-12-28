@@ -94,10 +94,10 @@ def cmd_replay(args) -> int:
 def cmd_timeline(args) -> int:
     ledger = ledger_from_fixture(load_fixture(args.fixture))
     tl = ledger.timeline(args.routine)
-    print(f"{tl['routine_title']} — {tl['snapshot_count']} snapshot(s), {tl['sessions_total']} sessions, "
+    print(f"{tl['routine_title']} · {tl['snapshot_count']} snapshot(s), {tl['sessions_total']} sessions, "
           f"as of {tl['as_of']}")
     for e in tl["entries"]:
-        print(f"[{e['label']}] {e['at']} ({e['source']}, {e['confidence']}) — {e['summary']['headline']}")
+        print(f"[{e['label']}] {e['at']} ({e['source']}, {e['confidence']}): {e['summary']['headline']}")
         if e.get("evidence_overall"):
             print(f"    did it work? → {e['evidence_overall']['headline']}")
     print(f"progressions: {tl['progression_count']}")
@@ -155,7 +155,7 @@ def cmd_export(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="program_ledger", description="Program Ledger — offline ledger core")
+    p = argparse.ArgumentParser(prog="program_ledger", description="Program Ledger: offline ledger core")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     d = sub.add_parser("demo", help="render the one-click HTML demo report")

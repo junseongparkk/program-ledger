@@ -31,7 +31,7 @@ def _slug(routine_id: str) -> str:
 
 def _dt(iso_str: str | None, *, with_time: bool = False) -> str:
     if not iso_str:
-        return "—"
+        return "n/a"
     d = parse_ts(iso_str)
     base = f"{d.strftime('%b')} {d.day}, {d.year}"
     if with_time:
@@ -41,7 +41,7 @@ def _dt(iso_str: str | None, *, with_time: bool = False) -> str:
 
 def _group_num(x, digits: int = 1) -> str:
     if x is None:
-        return "—"
+        return "n/a"
     if float(x).is_integer():
         return f"{int(x):,}"
     return f"{x:,.{digits}f}"
@@ -55,7 +55,7 @@ def _delta_class(v) -> str:
 
 def _range_text(r) -> str:
     if r is None:
-        return "—"
+        return "n/a"
     s, e = r.get("start"), r.get("end")
     if s is not None and e is not None:
         return f"{fmt_num(s)}–{fmt_num(e)}"
@@ -63,7 +63,7 @@ def _range_text(r) -> str:
         return f"{fmt_num(s)}+"
     if e is not None:
         return f"up to {fmt_num(e)}"
-    return "—"
+    return "n/a"
 
 
 _FIELD_BY_KIND = {
@@ -80,7 +80,7 @@ _FIELD_BY_KIND = {
 
 def _value_text(field: str, value, folders: dict) -> str:
     if value is None:
-        return "—"
+        return "n/a"
     if field == "folder_id":
         return folders.get(value) or f"Folder {fmt_num(value)}"
     if field == "weight_kg":
@@ -113,10 +113,10 @@ def change_columns(change: dict, folders: dict) -> tuple[str, str, str]:
         return _value_text("folder_id", b, folders), _value_text("folder_id", a, folders), ""
     if kind == "exercise_added":
         n = a.get("sets") if isinstance(a, dict) else None
-        return "—", f"Added · {n} sets" if n is not None else "Added", detail
+        return "n/a", f"Added · {n} sets" if n is not None else "Added", detail
     if kind == "exercise_removed":
         n = b.get("sets") if isinstance(b, dict) else None
-        return (f"{n} sets" if n is not None else "Present") + (f" · {detail}" if detail else ""), "—", ""
+        return (f"{n} sets" if n is not None else "Present") + (f" · {detail}" if detail else ""), "n/a", ""
     if kind == "exercise_reordered":
         return f"Position {int(b) + 1}", f"Position {int(a) + 1}", ""
     if kind == "superset_changed":
@@ -375,7 +375,7 @@ def _rpe_text(rpe: dict, side: str) -> str:
     value = rpe.get(side)
     n = rpe[f"n_{side}"]
     if value is None:
-        return f"— (n={n}, needs 3)"
+        return f"n/a (n={n}, needs 3)"
     return f"{fmt_num(value)} (n={n} sets)"
 
 
@@ -408,7 +408,7 @@ def _render_control_box(control: dict) -> str:
         rows.append(
             f'<tr data-control="excluded"><th scope="row">{esc(s["title"])}</th>'
             f'<td>{elig.get("before", 0)} / {elig.get("after", 0)}</td>'
-            f'<td>—</td>'
+            f'<td>n/a</td>'
             f'<td>{esc(s["reason"])}</td></tr>')
     table = ""
     if rows:
@@ -441,16 +441,16 @@ def render_evidence_panel(routine: dict, entry: dict) -> str:
         e1 = ex["e1rm"]
         vol = ex["volume"]
         sets = ex["sets"]
-        sets_change = "—"
+        sets_change = "n/a"
         if sets["before"] is not None and sets["after"] is not None:
             diff = sets["after"] - sets["before"]
             sign = "+" if diff > 0 else ("−" if diff < 0 else "")
             sets_change = f"{sign}{fmt_num(abs(diff))}" if diff != 0 else "0"
-        e1_change = fmt_signed(e1["delta_pct"]) if e1["delta_pct"] is not None else "—"
-        vol_change = fmt_signed(vol["delta_pct"]) if vol["delta_pct"] is not None else "—"
+        e1_change = fmt_signed(e1["delta_pct"]) if e1["delta_pct"] is not None else "n/a"
+        vol_change = fmt_signed(vol["delta_pct"]) if vol["delta_pct"] is not None else "n/a"
         if v == "too_early":
             # No change figures until there is enough data for a verdict.
-            e1_change = vol_change = sets_change = "—"
+            e1_change = vol_change = sets_change = "n/a"
             e1_cls = vol_cls = "flat"
         else:
             e1_cls = _delta_class(e1["delta_pct"])
@@ -491,10 +491,10 @@ def render_evidence_panel(routine: dict, entry: dict) -> str:
               <th scope="col">After<br><span class="win">{esc(after_label)}</span></th>
               <th scope="col">Change</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Est. 1RM (median)</th><td>{esc(fmt_num(e1['before'])) + ' kg' if e1['before'] is not None else '—'}</td><td>{esc(fmt_num(e1['after'])) + ' kg' if e1['after'] is not None else '—'}</td><td class="{e1_cls}">{esc(e1_change)}</td></tr>
-              <tr><th scope="row">Volume load (median)</th><td>{esc(_group_num(vol['before'])) + ' kg' if vol['before'] is not None else '—'}</td><td>{esc(_group_num(vol['after'])) + ' kg' if vol['after'] is not None else '—'}</td><td class="{vol_cls}">{esc(vol_change)}</td></tr>
+              <tr><th scope="row">Est. 1RM (median)</th><td>{esc(fmt_num(e1['before'])) + ' kg' if e1['before'] is not None else 'n/a'}</td><td>{esc(fmt_num(e1['after'])) + ' kg' if e1['after'] is not None else 'n/a'}</td><td class="{e1_cls}">{esc(e1_change)}</td></tr>
+              <tr><th scope="row">Volume load (median)</th><td>{esc(_group_num(vol['before'])) + ' kg' if vol['before'] is not None else 'n/a'}</td><td>{esc(_group_num(vol['after'])) + ' kg' if vol['after'] is not None else 'n/a'}</td><td class="{vol_cls}">{esc(vol_change)}</td></tr>
               <tr><th scope="row">Working sets / session</th><td>{esc(fmt_num(sets['before']))}</td><td>{esc(fmt_num(sets['after']))}</td><td>{esc(sets_change)}</td></tr>
-              <tr><th scope="row">RPE (median)</th><td>{esc(_rpe_text(ex['rpe'], 'before'))}</td><td>{esc(_rpe_text(ex['rpe'], 'after'))}</td><td>—</td></tr>
+              <tr><th scope="row">RPE (median)</th><td>{esc(_rpe_text(ex['rpe'], 'before'))}</td><td>{esc(_rpe_text(ex['rpe'], 'after'))}</td><td>n/a</td></tr>
             </tbody>
           </table>
           </div>

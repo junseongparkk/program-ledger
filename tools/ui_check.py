@@ -229,7 +229,7 @@ def main(argv=None) -> int:
             check("evidence v3 new exercise explains no baseline", "is new in this change" in ev3_text)
             # Too early cards must not show change percentages in the Change column
             change_cells = ev3.locator("table.metrics td:last-child").all_inner_texts()
-            check("too-early change column is hidden", len(change_cells) > 0 and all(c.strip() == "—" for c in change_cells),
+            check("too-early change column is hidden", len(change_cells) > 0 and all(c.strip() == "n/a" for c in change_cells),
                   json.dumps(change_cells[:6]))
             ev3_eligible = [" ".join(s.split()) for s in ev3.locator('[data-sample="eligible"]').all_inner_texts()]
             check("v3 evidence shows per-exercise eligible e1RM session counts",

@@ -48,7 +48,7 @@ def round_half_up(value: float, digits: int = 1) -> float:
 def fmt_num(value) -> str:
     """Human number: integers without a decimal point, otherwise up to 3 decimals."""
     if value is None:
-        return "—"
+        return "n/a"
     if isinstance(value, bool):
         return str(value)
     if isinstance(value, int):
@@ -62,7 +62,7 @@ def fmt_num(value) -> str:
 def fmt_signed(value: float, digits: int = 1) -> str:
     """Signed percentage or delta, e.g. +4.2% / −1.0%."""
     if value is None:
-        return "—"
+        return "n/a"
     rounded = round_half_up(value, digits)
     sign = "+" if rounded > 0 else ("−" if rounded < 0 else "")
     return f"{sign}{fmt_num(abs(rounded))}%"

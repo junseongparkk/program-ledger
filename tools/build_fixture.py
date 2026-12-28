@@ -1,4 +1,4 @@
-"""Build fixtures/sample_12week.json — a synthetic 12-week training log.
+"""Build fixtures/sample_12week.json: a synthetic 12-week training log.
 
 Deterministic (no randomness, no clock reads). It is shaped exactly like live
 Hevy API payloads (routines, routine folders, exercise templates, workouts) so

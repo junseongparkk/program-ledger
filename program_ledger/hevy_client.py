@@ -1,4 +1,4 @@
-"""Hevy API client building blocks — fully offline-testable.
+"""Hevy API client building blocks: fully offline-testable.
 
 Implements the API behaviours that the public docs and the OpenAPI spec (0.0.1)
 describe, and that the app has to survive:

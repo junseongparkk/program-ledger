@@ -93,7 +93,7 @@ def _types_text(types) -> str:
     for t in types:
         counts[t] = counts.get(t, 0) + 1
     if not counts:
-        return "—"
+        return "n/a"
     if len(counts) == 1:
         return next(iter(counts))
     return ", ".join(f"{t} ×{n}" if n > 1 else t for t, n in sorted(counts.items()))

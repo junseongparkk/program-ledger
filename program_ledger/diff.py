@@ -146,7 +146,7 @@ def _superset_groups(exercises, keys) -> dict[tuple, list | None]:
 
 def _range_text(r) -> str:
     if r is None:
-        return "—"
+        return "n/a"
     start, end = r.get("start"), r.get("end")
     if start is not None and end is not None:
         return f"{fmt_num(start)}–{fmt_num(end)}"
@@ -154,12 +154,12 @@ def _range_text(r) -> str:
         return f"{fmt_num(start)}+"
     if end is not None:
         return f"up to {fmt_num(end)}"
-    return "—"
+    return "n/a"
 
 
 def _field_text(field: str, value) -> str:
     if value is None:
-        return "—"
+        return "n/a"
     if field == "weight_kg":
         return f"{fmt_num(value)} kg"
     if field == "rep_range":
