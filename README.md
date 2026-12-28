@@ -21,6 +21,24 @@ The core engine, CLI, unit tests and offline QA gate run offline with the Python
 standard library only; there are no third-party dependencies. The optional headless UI
 check (`tools/ui_check.py`) additionally needs Playwright and Chromium.
 
+## Live site and deployment boundary
+
+- **Public repository:** https://github.com/junseongparkk/program-ledger (MIT, `main` branch, 38 tracked files).
+- **Live static site (GitHub Pages, `gh-pages` branch):**
+  - https://junseongparkk.github.io/program-ledger/ : landing page
+  - https://junseongparkk.github.io/program-ledger/demo/ : this sample report (offline copy)
+  - https://junseongparkk.github.io/program-ledger/connect/ : Connect with Hevy
+  - https://junseongparkk.github.io/program-ledger/oauth/callback : registered redirect URI. GitHub Pages serves `/oauth/callback/`; the slash-less form gets a 301 to it with the query string preserved.
+  - https://junseongparkk.github.io/program-ledger/privacy/ : privacy policy
+  - https://junseongparkk.github.io/program-ledger/healthz : `{"status":"ok","service":"program-ledger"}`
+- **Hevy OAuth app:** `Program Ledger` (Development; up to 10 test accounts; 0 connected).
+  - Client ID: `33b7bc137ab24b15a4dbf2f8eb8c03fd`
+  - Redirect URI (1 registered, up to 5 allowed): `https://junseongparkk.github.io/program-ledger/oauth/callback` (no trailing slash)
+  - Scopes: `read-routine`, `read-workout`, `read-exercise`, `read-profile` (read-only)
+  - Authorize endpoint: `https://hevy.com/oauth/authorize` · Token endpoint: `https://hevy.com/api/token`
+- **Static vs server boundary.** The live site is static HTML on GitHub Pages. It runs no server, keeps no database and sets no cookie. `/connect/` creates a random state value in the browser and sends the visitor to Hevy's consent screen. `/oauth/callback` is a static page that reports the outcome: access declined, an error, or "Hevy approved: one more step". It does not exchange the authorization code for tokens and stores nothing.
+- **Not deployed:** the hosted OAuth server (server-side code exchange at `/oauth/callback`, state storage, encrypted token storage, session cookie, sync pipeline, "Delete my data" and "Disconnect" endpoints, Postgres) is designed but not implemented or deployed yet, and it is not part of this repository.
+
 ---
 
 ## Quick start
@@ -257,8 +275,10 @@ Not used: any write endpoint, body measurements, pinned notes endpoints (notes a
 ## Claim-to-evidence map (what this package shows)
 
 This repository is the offline core plus a self-contained demo. It does not include the hosted
-OAuth server, storage or deployment configuration. The table below links each claim to the
-file or test that backs it here, and says what is **not** covered by this package.
+OAuth server, storage or deployment configuration; the live site described under "Live site and
+deployment boundary" is static GitHub Pages HTML from the separate `gh-pages` branch. The table
+below links each claim to the file or test that backs it here, and says what is **not** covered
+by this package.
 
 | Claim | Where in this package | What the code/tests actually show | Not covered here |
 |---|---|---|---|
@@ -273,16 +293,16 @@ file or test that backs it here, and says what is **not** covered by this packag
 ## Testing
 
 ```bash
-python3 -m unittest discover -s tests -v     # 9 suites, 230 tests
+python3 -m unittest discover -s tests -v     # 9 suites, 232 tests
 python3 qa_check.py                          # unit tests + fixture/demo rebuild + replay + UI check + hard-rule scan
 python3 qa_check.py --require-ui             # release gate: a skipped UI check fails
 python3 tools/ui_check.py                    # headless Chromium checks + screenshots (needs Playwright)
 ```
 
-`tools/ui_check.py` launches headless Chromium (Playwright) against the demo page, asserts no external
-requests, no console errors, view and routine switching, the Verify button, the empty states, mobile
-layout without horizontal overflow, and that the in-browser SHA-256 equals the Python hash for every
-snapshot. It also renders a small synthetic page whose v2 snapshot only re-issued a `superset_id`
+`tools/ui_check.py` runs 103 checks in headless Chromium (Playwright) against the demo page and
+asserts no external requests, no console errors, view and routine switching, the Verify button, the
+empty states, mobile layout without horizontal overflow, and that the in-browser SHA-256 equals the
+Python hash for every snapshot. It also renders a small synthetic page whose v2 snapshot only re-issued a `superset_id`
 and checks that the timeline, diff view and evidence card state “Snapshot payload changed; no structural diff”.
 If Chromium is not available it reports SKIPPED (use `--allow-skip` to treat that as success).
 
