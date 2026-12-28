@@ -68,7 +68,7 @@ footer a{color:var(--muted)}
   if (error === "access_denied") {
     box.className = "state declined";
     box.textContent = "Hevy access was declined. Nothing was saved. You can try again whenever you like.";
-    detail.innerHTML = "<a href=\"../../connect/\">Connect with Hevy</a>";
+    detail.innerHTML = "<a href=\"../../connect/\">Preview the Hevy authorization flow</a>";
     return;
   }
   if (error) {
@@ -80,20 +80,20 @@ footer a{color:var(--muted)}
   if (!code || !state) {
     box.className = "state pending";
     box.textContent = "No authorization response is present in this address.";
-    detail.innerHTML = "Start from <a href=\"../../connect/\">Connect with Hevy</a>.";
+    detail.innerHTML = "Start from <a href=\"../../connect/\">the Hevy authorization preview</a>.";
     return;
   }
   if (expected && expected !== state) {
     box.className = "state declined";
     box.textContent = "This authorization response does not match the request that started here. Nothing was saved.";
-    detail.innerHTML = "Start again from <a href=\"../../connect/\">Connect with Hevy</a>.";
+    detail.innerHTML = "Start again from <a href=\"../../connect/\">the Hevy authorization preview</a>.";
     return;
   }
   try { sessionStorage.removeItem("pl_oauth_state"); } catch (e) {}
   box.className = "state ok";
-  box.textContent = "Hevy approved the read-only request and returned an authorization code. The code is single-use and expires after 10 minutes; it is not shown here.";
-  detail.innerHTML = "Exchanging the code for tokens is done server-side and needs the hosted sync service, which is not part of this static page. Nothing has been stored on this device.";
-  title.textContent = "Hevy approved — one more step";
+  box.textContent = "Approval received: account connection is not available in this preview. Hevy returned an authorization code, but this static page does not exchange it and does not show or store it.";
+  detail.innerHTML = "Exchanging the code for tokens is done server-side and needs the hosted sync service, which is not part of this static page. Nothing has been stored on this device or on a server.";
+  title.textContent = "Approval received: account connection is not available in this preview";
 })();
 </script>
 </body>

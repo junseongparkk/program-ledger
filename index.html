@@ -71,7 +71,7 @@ footer a{color:var(--muted)}
     <span class="tag">Independent companion for Hevy</span>
     <nav class="top-nav" aria-label="Site">
       <a href="demo/">Sample report</a>
-      <a href="connect/">Connect</a>
+      <a href="connect/">Connect preview</a>
       <a href="privacy/">Privacy</a>
       <a href="https://github.com/junseongparkk/program-ledger">Source</a>
     </nav>
@@ -81,13 +81,13 @@ footer a{color:var(--muted)}
   <div class="wrap">
     <section class="hero">
       <h1>The changelog for your Hevy routine.</h1>
-      <p class="sub">Every time you edit a routine, Hevy overwrites the old version and keeps no history. Program Ledger keeps a verifiable copy of each version it observes — and shows you whether the change worked.</p>
+      <p class="sub">Every time you edit a routine, Hevy overwrites the old version and keeps no history. Program Ledger keeps a verifiable copy of each version it observes, and shows you whether the change worked.</p>
       <div class="cta">
         <a class="btn" href="demo/">Explore with sample data →</a>
-        <a class="btn secondary" href="connect/">Connect with Hevy</a>
+        <a class="btn secondary" href="connect/">Preview Hevy authorization flow</a>
       </div>
-      <p class="scope"><strong>Read-only access:</strong> workouts, routines, exercises, profile. We never change your Hevy account.</p>
-      <p class="scope">Your data stays in your account; delete it anytime.</p>
+      <p class="scope"><strong>Read-only access planned:</strong> workouts, routines, exercises, profile. We never change your Hevy account.</p>
+      <p class="scope">This live site is a static preview: no account connection yet, and nothing is stored.</p>
     </section>
 
     <section class="cols" aria-label="What it does">
@@ -99,7 +99,7 @@ footer a{color:var(--muted)}
       <div class="col">
         <span class="num">02 · DIFF</span>
         <h2>Exactly what changed</h2>
-        <p>Exercises added, removed or re-ordered; sets, rep ranges, rest, supersets, pinned notes, folder and title — shown as before → after with a deterministic change list.</p>
+        <p>Exercises added, removed or re-ordered; sets, rep ranges, rest, supersets, pinned notes, folder and title, shown as before → after with a deterministic change list.</p>
       </div>
       <div class="col">
         <span class="num">03 · EVIDENCE</span>
@@ -110,7 +110,7 @@ footer a{color:var(--muted)}
 
     <section class="section">
       <h2>What the sample report shows</h2>
-      <p>The one-click report is built from a synthetic 12-week training log — 3 routines, 72 sessions, 3 snapshots of Push A, one “Improved” card and one “Too early” card. No account, no network, no AI model, no body measurements.</p>
+      <p>The one-click report is built from a synthetic 12-week training log: 3 routines, 72 sessions, 3 snapshots of Push A, one “Improved” card and one “Too early” card. No account, no network, no AI model, no body measurements.</p>
       <dl class="ledger">
         <dt>Sample</dt><dd>Push A, Pull A, Legs A · 12 weeks · clearly labelled “Sample data”</dd>
         <dt>Read-only scopes</dt><dd><code>read-routine</code> · <code>read-workout</code> · <code>read-exercise</code> · <code>read-profile</code></dd>
@@ -121,14 +121,15 @@ footer a{color:var(--muted)}
 
     <section class="section">
       <h2>How it works</h2>
-      <p>Connect your Hevy account with read-only access. Program Ledger syncs your routines, folders, workouts, exercise templates and profile, and stores a snapshot of each distinct routine version it sees. When a routine differs from the last snapshot, you get a diff and a before/after evidence card built from the workouts linked to that routine.</p>
+      <p>When the hosted connection is available, you will connect your Hevy account with read-only access. Program Ledger will sync your routines, folders, workouts, exercise templates and profile, and store a snapshot of each distinct routine version it sees. When a routine differs from the last snapshot, you get a diff and a before-and-after evidence card built from the workouts linked to that routine.</p>
+      <p>The current live site is a static preview: it shows the sample report and lets you step through the Hevy authorization screen, but it does not exchange codes, store tokens or sync an account yet.</p>
       <p>Hevy's API does not return routine history, so the first snapshot is version 1. Earlier structural changes can be estimated from workouts linked to the routine, and are labelled “Reconstructed from workouts”.</p>
       <p><a href="https://github.com/junseongparkk/program-ledger">Read the methods and source on GitHub →</a></p>
     </section>
 
     <section class="section" style="border-bottom:none">
       <h2>Privacy in one line</h2>
-      <p>No AI model or LLM, no training on your data, no sale, no analytics, no cross-user aggregation. Session cookie only. Tokens are encrypted server-side and the client secret never reaches a browser. <a href="privacy/">Read the privacy policy →</a></p>
+      <p>No AI model or LLM, no training on your data, no sale, no analytics, no cross-user aggregation. The current static preview sets no cookie, stores no tokens and collects no account data; the privacy policy also describes the planned hosted service. <a href="privacy/">Read the privacy policy →</a></p>
     </section>
   </div>
 </main>

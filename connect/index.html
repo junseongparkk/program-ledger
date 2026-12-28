@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect with Hevy · Program Ledger</title>
-<meta name="description" content="What Program Ledger asks for when you connect a Hevy account: read-only access to routines, workouts, exercise templates and profile.">
+<title>Preview the Hevy authorization flow · Program Ledger</title>
+<meta name="description" content="Preview of the Hevy authorization flow: the read-only access Program Ledger asks for, and why account connection is not enabled yet.">
 <style>
 :root{
   --paper:#f7f5ef; --paper-2:#fffdf8; --ink:#14181c; --ink-2:#3f4a53; --muted:#58616c;
@@ -51,21 +51,22 @@ footer a{color:var(--muted)}
 </header>
 <main id="main">
   <div class="wrap">
-    <h1>Connect with Hevy</h1>
-    <p>Program Ledger asks Hevy for <strong>read-only</strong> access to four scopes. It never changes your Hevy account.</p>
+    <h1>Preview the Hevy authorization flow</h1>
+    <p>Program Ledger asks Hevy for <strong>read-only</strong> access to four scopes when account connection becomes available. It never changes your Hevy account. <strong>Account connection is not yet enabled:</strong> this preview lets you look at Hevy's consent screen, and it does not exchange a code, store a token or save any data.</p>
     <ul class="scopes">
-      <li><code>read-routine</code> — routines and routine folders</li>
-      <li><code>read-workout</code> — workouts, workout count, workout events</li>
-      <li><code>read-exercise</code> — exercise templates</li>
-      <li><code>read-profile</code> — your profile and display units</li>
+      <li><code>read-routine</code>: routines and routine folders</li>
+      <li><code>read-workout</code>: workouts, workout count, workout events</li>
+      <li><code>read-exercise</code>: exercise templates</li>
+      <li><code>read-profile</code>: your profile and display units</li>
     </ul>
     <p>Not requested: any <code>modify-*</code> scope, body measurements, or anything that writes to Hevy. Every app also receives your Hevy username and profile picture; Hevy's consent screen says so.</p>
 
-    <p id="cta-line"><a class="btn" id="connect" href="https://hevy.com/oauth/authorize?client_id=33b7bc137ab24b15a4dbf2f8eb8c03fd&amp;redirect_uri=https%3A%2F%2Fjunseongparkk.github.io%2Fprogram-ledger%2Foauth%2Fcallback" rel="nofollow">Connect with Hevy</a></p>
-    <p class="note" id="note">You will be sent to hevy.com to sign in and approve the four read-only scopes, then returned to this site. You can disconnect at any time here or in Hevy under Apps and AI plugins.</p>
+    <p id="cta-line"><a class="btn" id="connect" href="https://hevy.com/oauth/authorize?client_id=33b7bc137ab24b15a4dbf2f8eb8c03fd&amp;redirect_uri=https%3A%2F%2Fjunseongparkk.github.io%2Fprogram-ledger%2Foauth%2Fcallback" rel="nofollow">Continue to Hevy consent (connection is not yet enabled)</a></p>
+    <p class="note" id="note">This static preview has no backend and stores nothing. A random state value is kept in this browser tab to match the callback. After Hevy's consent screen, the callback page only reports the result: approval received, an error, or access declined. No authorization code is exchanged, no token is stored and nothing is saved.</p>
 
     <h2>What happens to your data</h2>
-    <p>Only the data needed to show your routine's change history and before/after comparison is stored: profile display fields, routine and folder snapshots, a workout cache without media URLs, and exercise templates. No AI model, no training, no sale, no analytics. <a href="../privacy/">Privacy policy →</a></p>
+    <p><strong>Nothing in this preview.</strong> This GitHub Pages site is static HTML: it runs no server, keeps no database, sets no cookie and stores no tokens. Account connection, sync, “Delete my data” and in-app “Disconnect” are not implemented or deployed yet.</p>
+    <p>When the hosted sync service is deployed, it is intended to store only the data needed to show your routine's change history and before-and-after comparison: profile display fields, routine and folder snapshots, a workout cache without media URLs, and exercise templates. No AI model, no training, no sale, no analytics. <a href="../privacy/">Privacy policy →</a></p>
 
     <p><a href="../demo/">Explore the sample report without connecting →</a></p>
   </div>
@@ -83,7 +84,7 @@ footer a{color:var(--muted)}
   if (!CLIENT_ID || CLIENT_ID.indexOf("__") === 0) {
     link.setAttribute("aria-disabled", "true");
     link.removeAttribute("href");
-    document.getElementById("note").textContent = "The read-only connection is not open yet. Explore the sample report meanwhile.";
+    document.getElementById("note").textContent = "The authorization preview is not open yet. Explore the sample report meanwhile.";
     return;
   }
   link.addEventListener("click", function(ev){

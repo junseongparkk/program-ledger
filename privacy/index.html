@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy · Program Ledger</title>
-<meta name="description" content="Program Ledger privacy policy: what is stored from your Hevy account, why, how long, who processes it, and how to delete it.">
+<meta name="description" content="Program Ledger privacy policy: the current static preview stores nothing; what the planned hosted service would store from your Hevy account, why, how long, who processes it, and how deletion would work.">
 <style>
 :root{
   --paper:#f7f5ef; --paper-2:#fffdf8; --ink:#14181c; --ink-2:#3f4a53; --muted:#58616c;
@@ -53,73 +53,87 @@ footer a{color:var(--muted)}
     <p class="date">Effective 28 December 2026</p>
 
     <div class="summary">
-      <strong>In short:</strong> Program Ledger is a read-only companion for Hevy. It stores only what it needs to show your routine's change history and a before/after comparison of your training. No AI model, no training on your data, no sale, no analytics, no cross-user aggregation. You can delete your data at any time.
+      <strong>In short:</strong> Program Ledger is a read-only companion for Hevy. The live site today is a static informational preview: it does not connect accounts, exchange OAuth codes, store tokens or collect personal training data. The hosted service described below is planned and not yet deployed. No AI model, no training on your data, no sale, no analytics, no cross-user aggregation.
     </div>
 
     <h2>1. Who is responsible</h2>
     <p>Program Ledger is operated by <strong>Junseong Park</strong>, an individual developer, as the data controller. Contact: <a href="mailto:junseongparkcom@gmail.com">junseongparkcom@gmail.com</a>.</p>
 
-    <h2>2. What Program Ledger does</h2>
-    <p>When you choose to connect your Hevy account, Hevy asks you to approve four read-only scopes: <code>read-routine</code>, <code>read-workout</code>, <code>read-exercise</code> and <code>read-profile</code>. Program Ledger uses them to read your routines, folders, workouts, exercise templates and profile display fields, to save a versioned snapshot of each distinct routine version it observes, and to compute what changed and how your training before and after the change compares. It never writes to your Hevy account.</p>
+    <h2>2. Status of the service</h2>
+    <p><strong>Current preview (deployed):</strong> this privacy policy page and the rest of the live site are static HTML served by GitHub Pages. The preview runs no server, keeps no database, sets no cookie and stores no tokens.</p>
+    <ul>
+      <li><strong>Authorization preview page (<code>/connect/</code>):</strong> clicking the button generates a random 32-byte OAuth state value in your browser's <code>sessionStorage</code>, kept for that browser tab, and sends you to Hevy's consent screen. The page is labelled as a preview and states that account connection is not yet enabled.</li>
+      <li><strong>Callback page (<code>/oauth/callback</code>):</strong> reads the query string returned by Hevy and displays the outcome (access declined, an error, or approval received). It does not exchange the authorization code for tokens, and sends nothing to a server.</li>
+      <li><strong>Not available yet:</strong> account connection, sync, account deletion and in-app disconnect. No account data is collected by the current preview.</li>
+    </ul>
 
-    <h2>3. Data stored</h2>
+    <h2>3. When the hosted service is available (planned)</h2>
+    <p>The hosted OAuth and sync service is designed but not implemented or deployed yet. This section describes what it is intended to do, and this policy will be updated before it stores any data.</p>
+    <p>When you connect a Hevy account, Hevy would ask you to approve four read-only scopes: <code>read-routine</code>, <code>read-workout</code>, <code>read-exercise</code> and <code>read-profile</code>. The service would use them to read your routines, folders, workouts, exercise templates and profile display fields, to save a versioned snapshot of each distinct routine version it observes, and to compute what changed and how your training before and after the change compares. It never writes to your Hevy account.</p>
+
+    <h2>4. Data the hosted service is intended to store</h2>
     <ul>
       <li><strong>Hevy profile:</strong> Hevy user ID, username, name, profile picture URL, weight and distance units, and plan flag.</li>
       <li><strong>Routine and folder snapshots:</strong> a normalised JSON copy of each routine and folder version observed at sync time, with a SHA-256 hash of its content.</li>
       <li><strong>Workout cache:</strong> workout fields needed for the comparison (title, linked routine, start and end times, exercises, sets, reps, weights, RPE). Image and video URLs (<code>media</code>) are discarded.</li>
       <li><strong>Exercise templates:</strong> template ID, title, type, muscle group, equipment, and whether it is custom.</li>
-      <li><strong>OAuth tokens:</strong> access and refresh tokens, encrypted server-side with AES-256-GCM. They are never sent to a browser or written to logs.</li>
-      <li><strong>Session:</strong> a random session identifier in an HttpOnly, Secure, SameSite=Lax cookie, stored server-side only as a SHA-256 hash. Its lifetime is 7 days, sliding.</li>
+      <li><strong>OAuth tokens:</strong> access and refresh tokens, encrypted server-side with AES-256-GCM. They would never be sent to a browser or written to logs.</li>
+      <li><strong>Session:</strong> a random session identifier in an HttpOnly, Secure, SameSite=Lax cookie, stored server-side only as a SHA-256 hash. Its intended lifetime is 7 days, sliding.</li>
       <li><strong>OAuth state:</strong> a one-time random value kept for 10 minutes to protect the sign-in round trip.</li>
       <li><strong>Audit log:</strong> actions such as connect, sync, disconnect and delete, with no personal content.</li>
     </ul>
 
-    <h2>4. What is not collected</h2>
+    <h2>5. What is not collected</h2>
     <ul>
       <li>Your Hevy password or email address (the Hevy API does not provide them).</li>
-      <li>Body measurements or other health data — that scope is never requested.</li>
+      <li>Body measurements or other health data: that scope is never requested.</li>
       <li>Workout photos or videos, analytics, advertising identifiers, or tracking cookies.</li>
       <li>Other users' data. Nothing is aggregated across accounts.</li>
     </ul>
 
-    <h2>5. Why, and on what basis</h2>
-    <p>Solely to provide the feature you ask for: keeping routine versions, showing what changed between them, and comparing your training before and after the change. The basis is your consent, given through Hevy's OAuth screen. You can withdraw it at any time by disconnecting.</p>
+    <h2>6. Why, and on what basis</h2>
+    <p>When the hosted service is available, its only purpose will be to provide the feature you ask for: keeping routine versions, showing what changed between them, and comparing your training before and after the change. The basis would be your consent, given through Hevy's OAuth screen. You can withdraw it at any time by disconnecting. The current preview processes no account data.</p>
 
-    <h2>6. Who processes it</h2>
+    <h2>7. Who processes it</h2>
+    <p>The current static preview is served by GitHub Pages (GitHub, Inc.). No hosting or database processor receives account data today because none is collected.</p>
+    <p>When the hosted service is deployed, these processors are intended to act on our instructions:</p>
     <ul>
-      <li><strong>Hevy (Hevy Studios S.L.)</strong> — the source of your workout data through its public API, under Hevy's own privacy policy.</li>
-      <li><strong>Hosting and database providers</strong> acting as data processors on our instructions: Vercel Inc. (hosting of the connected app) and Neon Inc. (database), located in the United States. This static information site is served by GitHub Pages.</li>
+      <li><strong>Hevy (Hevy Studios S.L.)</strong>: the source of your workout data through its public API, under Hevy's own privacy policy.</li>
+      <li><strong>Vercel Inc.</strong> (hosting of the connected app) and <strong>Neon Inc.</strong> (database), located in the United States.</li>
     </ul>
     <p>We do not sell or share your data with anyone else, do not use it to train AI models, and do not combine it with other people's data. Program Ledger does not use an AI model or LLM to process your data.</p>
 
-    <h2>7. How long it is kept and how to delete it</h2>
+    <h2>8. How long it is kept and how to delete it</h2>
+    <p><strong>Current preview:</strong> nothing is stored, so there is nothing to delete. Account-level <strong>Delete my data</strong> and in-app <strong>Disconnect</strong> are not implemented or available yet.</p>
+    <p><strong>Planned hosted service (not yet deployed):</strong> the intended behaviour is listed below. Before the service stores any data, this policy will be updated with the actual deletion scope (snapshots, workout cache, refresh and access tokens, logs, backups), how soon each is removed, failure and retention exceptions, and the difference between disconnecting and deleting.</p>
     <ul>
-      <li>While your account is connected, your profile, snapshots, workout cache and templates are kept so the history stays available.</li>
-      <li><strong>Delete my data</strong> in the app removes your account row and, by cascade, your snapshots, workouts, templates, sessions and tokens immediately.</li>
-      <li><strong>Disconnect</strong> removes the stored tokens immediately and schedules all remaining data for deletion within 30 days.</li>
-      <li>Sessions expire after 7 days of inactivity; one-time OAuth states expire after 10 minutes.</li>
-      <li>Audit entries that contain no personal content are deleted after 30 days.</li>
+      <li>While your account is connected, your profile, snapshots, workout cache and templates would be kept so the history stays available.</li>
+      <li><strong>Delete my data</strong> in the app would remove your account row and, by cascade, your snapshots, workouts, templates, sessions and tokens immediately.</li>
+      <li><strong>Disconnect</strong> would remove the stored tokens immediately and schedule all remaining data for deletion within 30 days.</li>
+      <li>Sessions would expire after 7 days of inactivity; one-time OAuth states would expire after 10 minutes.</li>
+      <li>Audit entries that contain no personal content would be deleted after 30 days.</li>
     </ul>
     <p>You can also end Program Ledger's access from Hevy: profile → Apps and AI plugins.</p>
 
-    <h2>8. Security</h2>
-    <p>The OAuth client secret and the token encryption key exist only in server-side environment variables. Tokens are encrypted at rest; transport uses HTTPS; logs redact tokens and authorisation headers; the redirect URI is fixed and OAuth state is single-use. No secret is stored in the public source repository.</p>
+    <h2>9. Security</h2>
+    <p><strong>Current preview:</strong> the static site stores no token and no client secret, and the source repository contains no secret. The OAuth client secret is held by the developer outside the repository and is not needed by the static preview.</p>
+    <p><strong>Planned hosted service:</strong> the OAuth client secret and the token encryption key would exist only in server-side environment variables. Tokens would be encrypted at rest; transport would use HTTPS; logs would redact tokens and authorisation headers; the redirect URI would be fixed and OAuth state single-use.</p>
 
-    <h2>9. Your rights</h2>
-    <p>You can ask for a copy of your data (JSON export), correct it by re-syncing from Hevy, delete it, or disconnect. Use the app's settings or email <a href="mailto:junseongparkcom@gmail.com">junseongparkcom@gmail.com</a>. You may also complain to your local data protection authority.</p>
+    <h2>10. Your rights</h2>
+    <p>The current preview holds no personal data about you. Once the hosted features are available, you will be able to ask what the service holds, request a copy (JSON export), correct it by re-syncing from Hevy, delete it, or disconnect. For any question or request, email <a href="mailto:junseongparkcom@gmail.com">junseongparkcom@gmail.com</a>. You may also complain to your local data protection authority.</p>
 
-    <h2>10. Cookies</h2>
-    <p>Program Ledger sets only the session cookie described above. There are no analytics, advertising or third-party cookies.</p>
+    <h2>11. Cookies and browser storage</h2>
+    <p>The current preview sets no cookie and uses no analytics, advertising or third-party cookies. The authorization preview page stores one random OAuth state value in your browser tab's <code>sessionStorage</code>; it stays in that tab and is read or removed by the callback page. The planned hosted service intends to set only the session cookie described in section 4.</p>
 
-    <h2>11. Changes</h2>
-    <p>If this policy changes, the new version is published on this page with a new effective date.</p>
+    <h2>12. Changes</h2>
+    <p>If this policy changes, the new version is published on this page with a new effective date. The policy will be updated before the hosted service begins storing account data.</p>
 
     <p style="margin-top:26px">Program Ledger is an independent companion for Hevy and is not affiliated with or endorsed by Hevy.</p>
   </div>
 </main>
 <footer>
   <div class="wrap">
-    <p><a href="../">Home</a> · <a href="../demo/">Sample report</a> · <a href="../connect/">Connect</a> · <a href="https://github.com/junseongparkk/program-ledger">GitHub</a></p>
+    <p><a href="../">Home</a> · <a href="../demo/">Sample report</a> · <a href="../connect/">Authorization preview</a> · <a href="https://github.com/junseongparkk/program-ledger">GitHub</a></p>
   </div>
 </footer>
 </body>
