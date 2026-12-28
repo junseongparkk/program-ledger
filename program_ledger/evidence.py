@@ -51,7 +51,7 @@ METHOD = {
     "windows": "Before: up to the 6 most recent routine sessions in the 28 days before the change. After: the first 6 routine sessions in the 28 days after it, up to the as-of date.",
     "adherence": "Routine-linked workouts in the 28-day window divided by the weeks covered. Coverage is clipped to the first logged routine workout and to the as-of date.",
     "control": "Exercises in the same routine that were trained on both sides of the change, that the change did not touch, and that have eligible weighted sets on each side. A lift is identified by (exercise_template_id, occurrence ordinal), so an untouched first occurrence of a repeated template stays a control candidate when a later occurrence is changed. A control lift enters the control median and flag only with at least 3 eligible e1RM sessions on each side; a lift with fewer is shown as descriptive only (n=X vs n=Y) and left out of the median and flag. Flagged when the overall verdict is improved or regressed and an eligible unchanged lift moves in the same direction as the primary affected lift (the measured lift with the largest absolute change) by at least max(2.0%, 50% of that lift's percent change). A flagged control lift means the change is not isolated evidence.",
-    "overall_verdict": "Across the affected lifts: too_early if no affected lift has enough data; mixed if at least one measured lift is improved and at least one other measured lift is regressed; otherwise improved or regressed if any measured lift is improved or regressed; otherwise flat (No clear change). The overall summary always states its measurement coverage: Improved +2.4% estimated 1RM · Bench Press · 1 of 3 affected lifts measured; 2 Too early, Mixed across affected lifts · 2 of 3 affected lifts measured (1 Improved, 1 Regressed); 1 Too early, or Too early: <reason> · 0 of 3 affected lifts measurable. A measured lift has a verdict of Improved, Regressed or No clear change; every other affected lift counts as Too early.",
+    "overall_verdict": "Across the affected lifts: too_early if no affected lift has enough data; mixed if at least one measured lift is improved and at least one other measured lift is regressed; otherwise improved or regressed if any measured lift is improved or regressed; otherwise flat (No clear change). The overall summary always states its measurement coverage and, when only some affected lifts are measured, names the result as applying to the measured lifts only: Improved +4.2% estimated 1RM · Bench Press · 1 of 1 affected lift measured; 0 Too early, Improved on measured lifts +3.8% estimated 1RM · Bench · 1 of 3 affected lifts measured; 2 Too early, Mixed across affected lifts · 2 of 2 affected lifts measured (1 Improved, 1 Regressed); 0 Too early, Mixed across measured lifts · 2 of 3 affected lifts measured (1 Improved, 1 Regressed); 1 Too early, or Too early: <reason> · 0 of 3 affected lifts measurable. A measured lift has a verdict of Improved, Regressed or No clear change; every other affected lift counts as Too early.",
     "verdicts": {
         "too_early": "Checked first for each affected lift: fewer than 3 eligible e1RM sessions for that exercise, or fewer than 2 working sets for that exercise, on one side; or no eligible weighted working sets for an estimated 1RM.",
         "improved": "Median estimated 1RM change ≥ +2.0% (evaluated after too_early is ruled out).",
@@ -501,6 +501,11 @@ def build_evidence(*, boundary_at: str, as_of: str, workouts: list[dict], routin
     # result for the whole change.
     coverage = (f"{measured_count} of {affected_total} affected {lift_word} measured; "
                 f"{too_early_count} Too early")
+    partial_coverage = 0 < measured_count < affected_total
+    overall_label = VERDICT_LABELS[overall_verdict]
+    if partial_coverage:
+        overall_label = ("Mixed across measured lifts" if overall_verdict == "mixed"
+                         else f"{VERDICT_LABELS[overall_verdict]} on measured lifts")
     if overall_verdict == "too_early":
         reasons = [e["reason"] for e in exercise_reports if e.get("reason")]
         non_new = [e["reason"] for e in exercise_reports
@@ -524,11 +529,13 @@ def build_evidence(*, boundary_at: str, as_of: str, workouts: list[dict], routin
             breakdown.append(f"{n_flat} No clear change")
         coverage = (f"{measured_count} of {affected_total} affected {lift_word} measured "
                     f"({', '.join(breakdown)}); {too_early_count} Too early")
-        headline = f"Mixed across affected lifts ({parts}) · {coverage}"
+        headline = f"{overall_label} ({parts}) · {coverage}"
     else:
         title = primary["title"] if primary else routine.get("title", routine_id)
         delta = primary["e1rm"]["delta_pct"] if primary else None
         word = {"improved": "Improved", "regressed": "Regressed", "flat": "No clear change"}[overall_verdict]
+        if partial_coverage:
+            word = f"{word} on measured lifts"
         if delta is None:
             headline = f"{word} · {title} · {coverage}"
         else:
@@ -609,7 +616,7 @@ def build_evidence(*, boundary_at: str, as_of: str, workouts: list[dict], routin
         "excluded_exercises": excluded or [],
         "overall": {
             "verdict": overall_verdict,
-            "label": VERDICT_LABELS[overall_verdict],
+            "label": overall_label,
             "headline": headline,
             "coverage": coverage,
             "affected_lifts": affected_total,

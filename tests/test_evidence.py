@@ -145,6 +145,7 @@ class TestVerdicts(unittest.TestCase):
         self.assertEqual(r["exercises"][1]["verdict"], "regressed")
         self.assertEqual(r["overall"]["verdict"], "mixed")
         self.assertIn("Mixed across affected lifts", r["overall"]["headline"])
+        self.assertEqual(r["overall"]["label"], "Mixed across affected lifts")
         self.assertEqual(r["overall"]["coverage"],
                          "2 of 2 affected lifts measured (1 Improved, 1 Regressed); 0 Too early")
         self.assertIsNone(r["overall"]["delta_pct"])
@@ -158,6 +159,46 @@ class TestVerdicts(unittest.TestCase):
         self.assertEqual([e["verdict"] for e in r["exercises"]], ["improved", "flat"])
         self.assertEqual(r["overall"]["verdict"], "improved")
         self.assertEqual(r["overall"]["primary_template_id"], "BENCH")
+
+    def test_partial_coverage_improved_says_on_measured_lifts(self):
+        affected = [{"template_id": "BENCH", "title": "Bench", "kinds": ["weight_target_changed"]},
+                    {"template_id": "OHP", "title": "OHP", "kinds": ["rest_changed"]}]
+        before = [(d, {"BENCH": series(80, 10), "OHP": series(45, 10)}) for d, _ in six_before(series(80, 10))]
+        after = []
+        for i, (d, _) in enumerate(six_after(series(87.5, 8))):
+            exs = {"BENCH": series(87.5, 8)}
+            if i < 2:
+                exs["OHP"] = series(45, 10)
+            after.append((d, exs))
+        r = build(affected, before, after)
+        self.assertEqual([e["verdict"] for e in r["exercises"]], ["improved", "too_early"])
+        self.assertEqual(r["overall"]["verdict"], "improved")
+        self.assertEqual(r["overall"]["label"], "Improved on measured lifts")
+        self.assertEqual(r["overall"]["coverage"], "1 of 2 affected lifts measured; 1 Too early")
+        self.assertEqual(r["overall"]["headline"],
+                         "Improved on measured lifts +3.8% estimated 1RM · Bench · "
+                         "1 of 2 affected lifts measured; 1 Too early")
+
+    def test_partial_coverage_mixed_says_across_measured_lifts(self):
+        affected = [{"template_id": "BENCH", "title": "Bench", "kinds": ["weight_target_changed"]},
+                    {"template_id": "OHP", "title": "OHP", "kinds": ["rep_range_changed"]},
+                    {"template_id": "ROW", "title": "Row", "kinds": ["rest_changed"]}]
+        before = [(d, {"BENCH": series(80, 10), "OHP": series(45, 10), "ROW": series(60, 10)})
+                  for d, _ in six_before(series(80, 10))]
+        after = []
+        for i, (d, _) in enumerate(six_after(series(87.5, 8))):
+            exs = {"BENCH": series(87.5, 8), "OHP": series(40, 10)}
+            if i < 2:
+                exs["ROW"] = series(60, 10)
+            after.append((d, exs))
+        r = build(affected, before, after)
+        self.assertEqual([e["verdict"] for e in r["exercises"]], ["improved", "regressed", "too_early"])
+        self.assertEqual(r["overall"]["verdict"], "mixed")
+        self.assertEqual(r["overall"]["label"], "Mixed across measured lifts")
+        self.assertEqual(r["overall"]["coverage"],
+                         "2 of 3 affected lifts measured (1 Improved, 1 Regressed); 1 Too early")
+        self.assertTrue(r["overall"]["headline"].startswith("Mixed across measured lifts ("))
+        self.assertNotIn("Mixed across affected lifts", r["overall"]["headline"])
 
 
 class TestTooEarly(unittest.TestCase):
