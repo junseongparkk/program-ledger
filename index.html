@@ -87,7 +87,7 @@ footer a{color:var(--muted)}
         <a class="btn secondary" href="connect/">Preview Hevy authorization flow</a>
       </div>
       <p class="scope"><strong>Read-only access planned:</strong> workouts, routines, exercises, profile. We never change your Hevy account.</p>
-      <p class="scope">This live site is a static preview: no account connection yet, and nothing is stored.</p>
+      <p class="scope">This live site is a static preview: no account connection yet, and no account or workout data is stored. Public account connection remains disabled until Hevy has reviewed and approved the integration.</p>
     </section>
 
     <section class="cols" aria-label="What it does">
@@ -122,14 +122,14 @@ footer a{color:var(--muted)}
     <section class="section">
       <h2>How it works</h2>
       <p>When the hosted connection is available, you will connect your Hevy account with read-only access. Program Ledger will sync your routines, folders, workouts, exercise templates and profile, and store a snapshot of each distinct routine version it sees. When a routine differs from the last snapshot, you get a diff and a before-and-after evidence card built from the workouts linked to that routine.</p>
-      <p>The current live site is a static preview: it shows the sample report and lets you step through the Hevy authorization screen, but it does not exchange codes, store tokens or sync an account yet.</p>
+      <p>The current live site is a static preview: it shows the sample report and lets you step through the Hevy authorization screen, but it does not exchange codes, store tokens, persist account or workout data or sync an account yet.</p>
       <p>Hevy's API does not return routine history, so the first snapshot is version 1. Earlier structural changes can be estimated from workouts linked to the routine, and are labelled “Reconstructed from workouts”.</p>
       <p><a href="https://github.com/junseongparkk/program-ledger">Read the methods and source on GitHub →</a></p>
     </section>
 
     <section class="section" style="border-bottom:none">
       <h2>Privacy in one line</h2>
-      <p>No AI model or LLM, no training on your data, no sale, no analytics, no cross-user aggregation. The current static preview sets no cookie, stores no tokens and collects no account data; the privacy policy also describes the planned hosted service. <a href="privacy/">Read the privacy policy →</a></p>
+      <p>No AI model or LLM, no training on your data, no sale, no analytics, no cross-user aggregation. The current static preview sets no cookie, has no server-side storage, stores no tokens and does not persist account or workout data; the privacy policy also describes the planned hosted service. <a href="privacy/">Read the privacy policy →</a></p>
     </section>
   </div>
 </main>

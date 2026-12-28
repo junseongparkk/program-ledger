@@ -52,7 +52,7 @@ footer a{color:var(--muted)}
 <main id="main">
   <div class="wrap">
     <h1>Preview the Hevy authorization flow</h1>
-    <p>Program Ledger asks Hevy for <strong>read-only</strong> access to four scopes when account connection becomes available. It never changes your Hevy account. <strong>Account connection is not yet enabled:</strong> this preview lets you look at Hevy's consent screen, and it does not exchange a code, store a token or save any data.</p>
+    <p>Program Ledger asks Hevy for <strong>read-only</strong> access to four scopes when account connection becomes available. It never changes your Hevy account. <strong>Account connection is not yet enabled:</strong> this preview lets you look at Hevy's consent screen, and it does not exchange a code, store a token or persist account or workout data. Public account connection remains disabled until Hevy has reviewed and approved the integration.</p>
     <ul class="scopes">
       <li><code>read-routine</code>: routines and routine folders</li>
       <li><code>read-workout</code>: workouts, workout count, workout events</li>
@@ -62,11 +62,11 @@ footer a{color:var(--muted)}
     <p>Not requested: any <code>modify-*</code> scope, body measurements, or anything that writes to Hevy. Every app also receives your Hevy username and profile picture; Hevy's consent screen says so.</p>
 
     <p id="cta-line"><a class="btn" id="connect" href="https://hevy.com/oauth/authorize?client_id=33b7bc137ab24b15a4dbf2f8eb8c03fd&amp;redirect_uri=https%3A%2F%2Fjunseongparkk.github.io%2Fprogram-ledger%2Foauth%2Fcallback" rel="nofollow">Continue to Hevy consent (connection is not yet enabled)</a></p>
-    <p class="note" id="note">This static preview has no backend and stores nothing. A random state value is kept in this browser tab to match the callback. After Hevy's consent screen, the callback page only reports the result: approval received, an error, or access declined. No authorization code is exchanged, no token is stored and nothing is saved.</p>
+    <p class="note" id="note">This static preview has no backend and does not persist account or workout data: no cookies and no server-side storage. A random OAuth state value is kept as browser-local temporary state in this tab's <code>sessionStorage</code> so the callback page can match the response, and the callback removes it after checking it. After Hevy's consent screen, the callback page only reports the result: approval received, an error, access declined, or a state that is missing, mismatched or already used (refused). No authorization code is exchanged and no token is stored.</p>
 
     <h2>What happens to your data</h2>
-    <p><strong>Nothing in this preview.</strong> This GitHub Pages site is static HTML: it runs no server, keeps no database, sets no cookie and stores no tokens. Account connection, sync, “Delete my data” and in-app “Disconnect” are not implemented or deployed yet.</p>
-    <p>When the hosted sync service is deployed, it is intended to store only the data needed to show your routine's change history and before-and-after comparison: profile display fields, routine and folder snapshots, a workout cache without media URLs, and exercise templates. No AI model, no training, no sale, no analytics. <a href="../privacy/">Privacy policy →</a></p>
+    <p><strong>No account or workout data in this preview.</strong> This GitHub Pages site is static HTML: it runs no server, keeps no database, sets no cookie, has no server-side storage and stores no tokens. The only browser-side value is the short-lived OAuth state in this tab's <code>sessionStorage</code> described above. Account connection, sync, “Delete my data” and in-app “Disconnect” are not implemented or deployed yet.</p>
+    <p>When the hosted sync service is deployed, it is intended to store only the data needed to show your routine's change history and before-and-after comparison: profile display fields (<code>user_id</code>, <code>username</code>, name, <code>profile_pic</code> URL, units, plan flag), routine and folder snapshots, a workout cache without media URLs, and exercise templates. Hevy's OAuth token response returns <code>user_id</code>, <code>username</code> and <code>profile_pic</code> regardless of scope; any field not listed in the privacy policy's data inventory is not kept even if it is received. No AI model, no training, no sale, no analytics. <a href="../privacy/">Privacy policy →</a></p>
 
     <p><a href="../demo/">Explore the sample report without connecting →</a></p>
   </div>

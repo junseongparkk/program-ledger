@@ -59,19 +59,30 @@ footer a{color:var(--muted)}
   var box = document.getElementById("state");
   var detail = document.getElementById("detail");
   var title = document.getElementById("title");
+  var STORAGE_KEY = "pl_oauth_state";
   var error = q.get("error");
   var code = q.get("code");
   var state = q.get("state");
   var expected = null;
-  try { expected = sessionStorage.getItem("pl_oauth_state"); } catch (e) {}
+  try { expected = sessionStorage.getItem(STORAGE_KEY); } catch (e) { expected = null; }
+
+  function forget() { try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+  function refuse(message) {
+    forget();
+    box.className = "state declined";
+    box.textContent = message + " Nothing was saved.";
+    detail.innerHTML = "Start again from <a href=\"../../connect/\">the Hevy authorization preview</a>.";
+  }
 
   if (error === "access_denied") {
+    forget();
     box.className = "state declined";
     box.textContent = "Hevy access was declined. Nothing was saved. You can try again whenever you like.";
     detail.innerHTML = "<a href=\"../../connect/\">Preview the Hevy authorization flow</a>";
     return;
   }
   if (error) {
+    forget();
     box.className = "state declined";
     box.textContent = "Hevy returned an error: " + String(error).replace(/[^a-z_]/gi, "").slice(0, 40) + ". Nothing was saved.";
     detail.innerHTML = "<a href=\"../../connect/\">Try again</a>";
@@ -83,16 +94,18 @@ footer a{color:var(--muted)}
     detail.innerHTML = "Start from <a href=\"../../connect/\">the Hevy authorization preview</a>.";
     return;
   }
-  if (expected && expected !== state) {
-    box.className = "state declined";
-    box.textContent = "This authorization response does not match the request that started here. Nothing was saved.";
-    detail.innerHTML = "Start again from <a href=\"../../connect/\">the Hevy authorization preview</a>.";
+  if (!expected) {
+    refuse("This authorization response could not be matched to a request started in this browser tab. It may have expired, been opened in a different tab, or already been used.");
     return;
   }
-  try { sessionStorage.removeItem("pl_oauth_state"); } catch (e) {}
+  if (expected !== state) {
+    refuse("This authorization response does not match the request that started in this browser tab.");
+    return;
+  }
+  forget();
   box.className = "state ok";
   box.textContent = "Approval received: account connection is not available in this preview. Hevy returned an authorization code, but this static page does not exchange it and does not show or store it.";
-  detail.innerHTML = "Exchanging the code for tokens is done server-side and needs the hosted sync service, which is not part of this static page. Nothing has been stored on this device or on a server.";
+  detail.innerHTML = "Exchanging the code for tokens is done server-side and needs the hosted sync service, which is not part of this static page. No account or workout data has been stored on this device or on a server, and the temporary state value has been removed from this tab.";
   title.textContent = "Approval received: account connection is not available in this preview";
 })();
 </script>
