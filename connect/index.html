@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect with Hevy · Program Ledger</title>
+<meta name="description" content="What Program Ledger asks for when you connect a Hevy account: read-only access to routines, workouts, exercise templates and profile.">
+<style>
+:root{
+  --paper:#f7f5ef; --paper-2:#fffdf8; --ink:#14181c; --ink-2:#3f4a53; --muted:#58616c;
+  --rule:#d8d2c4; --rule-strong:#b9b2a2; --accent:#1f4e79; --accent-soft:#e6eef6;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:8px 12px;z-index:10}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{background:var(--ink);color:#f7f5ef;border-bottom:3px double #f7f5ef}
+.top-inner{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 20px;flex-wrap:wrap;max-width:760px;margin:0 auto}
+.brand{font-family:var(--serif);font-size:22px;letter-spacing:.02em;color:#f7f5ef;text-decoration:none}
+.brand .mark{color:#9ec5e8;margin-right:6px}
+.tag{font-size:13px;color:#c9d2da;letter-spacing:.04em;text-transform:uppercase}
+main{padding:34px 0 30px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:0 0 12px}
+h2{font-family:var(--serif);font-size:21px;font-weight:600;margin:26px 0 8px}
+p{color:var(--ink-2);margin:0 0 12px}
+.btn{display:inline-block;padding:12px 20px;border-radius:3px;border:1px solid var(--ink);font-size:16px;text-decoration:none;background:var(--ink);color:#f7f5ef}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.btn:hover{text-decoration:underline}
+ul.scopes{list-style:none;padding:0;margin:10px 0 14px;border:1px solid var(--rule);background:var(--paper-2)}
+ul.scopes li{padding:10px 14px;border-bottom:1px solid var(--rule);font-size:15px;color:var(--ink-2)}
+ul.scopes li:last-child{border-bottom:none}
+ul.scopes code{font-family:var(--mono);font-size:.9em;background:#ece8dd;padding:1px 5px;border-radius:2px;color:var(--ink)}
+.note{border-left:3px solid var(--rule-strong);padding:9px 14px;background:var(--paper-2);font-size:14px;color:var(--ink-2)}
+footer{padding:20px 0 40px;font-size:13px;color:var(--muted);border-top:1px solid var(--rule);margin-top:30px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../"><span class="mark">▤</span>Program Ledger</a>
+    <span class="tag">Independent companion for Hevy</span>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <h1>Connect with Hevy</h1>
+    <p>Program Ledger asks Hevy for <strong>read-only</strong> access to four scopes. It never changes your Hevy account.</p>
+    <ul class="scopes">
+      <li><code>read-routine</code> — routines and routine folders</li>
+      <li><code>read-workout</code> — workouts, workout count, workout events</li>
+      <li><code>read-exercise</code> — exercise templates</li>
+      <li><code>read-profile</code> — your profile and display units</li>
+    </ul>
+    <p>Not requested: any <code>modify-*</code> scope, body measurements, or anything that writes to Hevy. Every app also receives your Hevy username and profile picture; Hevy's consent screen says so.</p>
+
+    <p id="cta-line"><a class="btn" id="connect" href="https://hevy.com/oauth/authorize?client_id=__HEVY_CLIENT_ID__&amp;redirect_uri=https%3A%2F%2Fjunseongparkk.github.io%2Fprogram-ledger%2Foauth%2Fcallback&amp;state=__STATE__" rel="nofollow">Connect with Hevy</a></p>
+    <p class="note" id="note">You will be sent to hevy.com to sign in and approve the four read-only scopes, then returned to this site. You can disconnect at any time here or in Hevy under Apps and AI plugins.</p>
+
+    <h2>What happens to your data</h2>
+    <p>Only the data needed to show your routine's change history and before/after comparison is stored: profile display fields, routine and folder snapshots, a workout cache without media URLs, and exercise templates. No AI model, no training, no sale, no analytics. <a href="../privacy/">Privacy policy →</a></p>
+
+    <p><a href="../demo/">Explore the sample report without connecting →</a></p>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Program Ledger is an independent companion for Hevy and is not affiliated with or endorsed by Hevy.</p>
+  </div>
+</footer>
+<script>
+(function(){
+  var CLIENT_ID = "__HEVY_CLIENT_ID__";
+  var REDIRECT_URI = "https://junseongparkk.github.io/program-ledger/oauth/callback";
+  var link = document.getElementById("connect");
+  if (!CLIENT_ID || CLIENT_ID.indexOf("__") === 0) {
+    link.setAttribute("aria-disabled", "true");
+    link.removeAttribute("href");
+    document.getElementById("note").textContent = "The read-only connection is not open yet. Explore the sample report meanwhile.";
+    return;
+  }
+  link.addEventListener("click", function(ev){
+    ev.preventDefault();
+    var bytes = new Uint8Array(32);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    var state = Array.prototype.map.call(bytes, function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+    try { sessionStorage.setItem("pl_oauth_state", state); } catch (e) {}
+    var url = "https://hevy.com/oauth/authorize?client_id=" + encodeURIComponent(CLIENT_ID) +
+              "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
+              "&state=" + encodeURIComponent(state);
+    window.location.href = url;
+  });
+})();
+</script>
+</body>
+</html>

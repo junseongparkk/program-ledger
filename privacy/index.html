@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Program Ledger</title>
+<meta name="description" content="Program Ledger privacy policy: what is stored from your Hevy account, why, how long, who processes it, and how to delete it.">
+<style>
+:root{
+  --paper:#f7f5ef; --paper-2:#fffdf8; --ink:#14181c; --ink-2:#3f4a53; --muted:#58616c;
+  --rule:#d8d2c4; --accent:#1f4e79;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:8px 12px;z-index:10}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{background:var(--ink);color:#f7f5ef;border-bottom:3px double #f7f5ef}
+.top-inner{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 20px;flex-wrap:wrap;max-width:760px;margin:0 auto}
+.brand{font-family:var(--serif);font-size:22px;letter-spacing:.02em;color:#f7f5ef;text-decoration:none}
+.brand .mark{color:#9ec5e8;margin-right:6px}
+.tag{font-size:13px;color:#c9d2da;letter-spacing:.04em;text-transform:uppercase}
+main{padding:34px 0 30px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:0 0 8px}
+.date{font-family:var(--mono);font-size:13px;color:var(--muted);margin:0 0 22px}
+h2{font-family:var(--serif);font-size:21px;font-weight:600;margin:28px 0 8px;padding-top:6px;border-top:1px solid var(--rule)}
+p,li{color:var(--ink-2)}
+p{margin:0 0 10px}
+ul{padding-left:22px;margin:0 0 10px}
+li{margin-bottom:4px}
+code{font-family:var(--mono);font-size:.9em;background:#ece8dd;padding:1px 5px;border-radius:2px;color:var(--ink)}
+.summary{border:1px solid var(--rule);background:var(--paper-2);padding:14px 16px;margin:0 0 8px;font-size:15px}
+footer{padding:20px 0 40px;font-size:13px;color:var(--muted);border-top:1px solid var(--rule);margin-top:30px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../"><span class="mark">▤</span>Program Ledger</a>
+    <span class="tag">Privacy policy</span>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <h1>Privacy policy</h1>
+    <p class="date">Effective 28 December 2026</p>
+
+    <div class="summary">
+      <strong>In short:</strong> Program Ledger is a read-only companion for Hevy. It stores only what it needs to show your routine's change history and a before/after comparison of your training. No AI model, no training on your data, no sale, no analytics, no cross-user aggregation. You can delete your data at any time.
+    </div>
+
+    <h2>1. Who is responsible</h2>
+    <p>Program Ledger is operated by <strong>Junseong Park</strong>, an individual developer, as the data controller. Contact: <a href="mailto:junseongparkcom@gmail.com">junseongparkcom@gmail.com</a>.</p>
+
+    <h2>2. What Program Ledger does</h2>
+    <p>When you choose to connect your Hevy account, Hevy asks you to approve four read-only scopes: <code>read-routine</code>, <code>read-workout</code>, <code>read-exercise</code> and <code>read-profile</code>. Program Ledger uses them to read your routines, folders, workouts, exercise templates and profile display fields, to save a versioned snapshot of each distinct routine version it observes, and to compute what changed and how your training before and after the change compares. It never writes to your Hevy account.</p>
+
+    <h2>3. Data stored</h2>
+    <ul>
+      <li><strong>Hevy profile:</strong> Hevy user ID, username, name, profile picture URL, weight and distance units, and plan flag.</li>
+      <li><strong>Routine and folder snapshots:</strong> a normalised JSON copy of each routine and folder version observed at sync time, with a SHA-256 hash of its content.</li>
+      <li><strong>Workout cache:</strong> workout fields needed for the comparison (title, linked routine, start and end times, exercises, sets, reps, weights, RPE). Image and video URLs (<code>media</code>) are discarded.</li>
+      <li><strong>Exercise templates:</strong> template ID, title, type, muscle group, equipment, and whether it is custom.</li>
+      <li><strong>OAuth tokens:</strong> access and refresh tokens, encrypted server-side with AES-256-GCM. They are never sent to a browser or written to logs.</li>
+      <li><strong>Session:</strong> a random session identifier in an HttpOnly, Secure, SameSite=Lax cookie, stored server-side only as a SHA-256 hash. Its lifetime is 7 days, sliding.</li>
+      <li><strong>OAuth state:</strong> a one-time random value kept for 10 minutes to protect the sign-in round trip.</li>
+      <li><strong>Audit log:</strong> actions such as connect, sync, disconnect and delete, with no personal content.</li>
+    </ul>
+
+    <h2>4. What is not collected</h2>
+    <ul>
+      <li>Your Hevy password or email address (the Hevy API does not provide them).</li>
+      <li>Body measurements or other health data — that scope is never requested.</li>
+      <li>Workout photos or videos, analytics, advertising identifiers, or tracking cookies.</li>
+      <li>Other users' data. Nothing is aggregated across accounts.</li>
+    </ul>
+
+    <h2>5. Why, and on what basis</h2>
+    <p>Solely to provide the feature you ask for: keeping routine versions, showing what changed between them, and comparing your training before and after the change. The basis is your consent, given through Hevy's OAuth screen. You can withdraw it at any time by disconnecting.</p>
+
+    <h2>6. Who processes it</h2>
+    <ul>
+      <li><strong>Hevy (Hevy Studios S.L.)</strong> — the source of your workout data through its public API, under Hevy's own privacy policy.</li>
+      <li><strong>Hosting and database providers</strong> acting as data processors on our instructions: Vercel Inc. (hosting) and Neon Inc. (database), located in the United States.</li>
+    </ul>
+    <p>We do not sell or share your data with anyone else, do not use it to train AI models, and do not combine it with other people's data. Program Ledger does not use an AI model or LLM to process your data.</p>
+
+    <h2>7. How long it is kept and how to delete it</h2>
+    <ul>
+      <li>While your account is connected, your profile, snapshots, workout cache and templates are kept so the history stays available.</li>
+      <li><strong>Delete my data</strong> in the app removes your account row and, by cascade, your snapshots, workouts, templates, sessions and tokens immediately.</li>
+      <li><strong>Disconnect</strong> removes the stored tokens immediately and schedules all remaining data for deletion within 30 days.</li>
+      <li>Sessions expire after 7 days of inactivity; one-time OAuth states expire after 10 minutes.</li>
+      <li>Audit entries that contain no personal content are deleted after 30 days.</li>
+    </ul>
+    <p>You can also end Program Ledger's access from Hevy: profile → Apps and AI plugins.</p>
+
+    <h2>8. Security</h2>
+    <p>The OAuth client secret and the token encryption key exist only in server-side environment variables. Tokens are encrypted at rest; transport uses HTTPS; logs redact tokens and authorisation headers; the redirect URI is fixed and OAuth state is single-use. No secret is stored in the public source repository.</p>
+
+    <h2>9. Your rights</h2>
+    <p>You can ask for a copy of your data (JSON export), correct it by re-syncing from Hevy, delete it, or disconnect. Use the app's settings or email <a href="mailto:junseongparkcom@gmail.com">junseongparkcom@gmail.com</a>. You may also complain to your local data protection authority.</p>
+
+    <h2>10. Cookies</h2>
+    <p>Program Ledger sets only the session cookie described above. There are no analytics, advertising or third-party cookies.</p>
+
+    <h2>11. Changes</h2>
+    <p>If this policy changes, the new version is published on this page with a new effective date.</p>
+
+    <p style="margin-top:26px">Program Ledger is an independent companion for Hevy and is not affiliated with or endorsed by Hevy.</p>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p><a href="../">Home</a> · <a href="../demo/">Sample report</a> · <a href="../connect/">Connect</a> · <a href="https://github.com/junseongparkk/program-ledger">GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

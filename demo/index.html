@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program Ledger · the changelog for your Hevy routine (sample data)</title>
+<meta name="description" content="Program Ledger preserves every distinct Hevy routine version it observes at sync time, shows what changed between the snapshots it observes, and compares training before and after the change with stated limits.">
+<style>
+:root{
+  --paper:#f7f5ef; --paper-2:#fffdf8; --ink:#14181c; --ink-2:#3f4a53; --muted:#58616c;
+  --rule:#d8d2c4; --rule-strong:#b9b2a2; --accent:#1f4e79; --accent-soft:#e6eef6;
+  --up:#0f6b5c; --up-soft:#e2f2ee; --down:#a4571a; --down-soft:#fbeee0;
+  --early:#6b5a8a; --early-soft:#efeaf7; --minor:#8b8474;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;
+  font-variant-numeric:tabular-nums;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:8px 12px;z-index:10}
+.skip:focus{left:8px}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{background:var(--ink);color:#f7f5ef;border-bottom:3px double #f7f5ef}
+.top-inner{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 20px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:22px;letter-spacing:.02em}
+.brand .mark{color:#9ec5e8;margin-right:6px}
+.tag{font-size:13px;color:#c9d2da;letter-spacing:.04em;text-transform:uppercase}
+.sample-banner{background:#fbeee0;color:#5b3a12;border-bottom:1px solid #e6c79f;font-size:14px;text-align:center;padding:8px 16px}
+.hero{padding:34px 0 10px;border-bottom:1px solid var(--rule)}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 12px;letter-spacing:-.01em}
+.hero .sub{font-size:18px;color:var(--ink-2);max-width:64ch;margin:0 0 16px}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 20px}
+.facts li{background:var(--paper-2);border:1px solid var(--rule);border-radius:3px;padding:4px 9px;font-size:13px;color:var(--ink-2)}
+code{font-family:var(--mono);font-size:.92em;background:#ece8dd;padding:1px 5px;border-radius:2px}
+.routines{display:flex;gap:6px;flex-wrap:wrap;padding:18px 0 0}
+.routine-btn{border:1px solid var(--rule-strong);background:var(--paper-2);padding:8px 14px;border-radius:3px;cursor:pointer;font-weight:600}
+.routine-btn[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.views{display:flex;gap:0;flex-wrap:wrap;border-bottom:2px solid var(--ink);margin-top:14px}
+.view-tab{background:none;border:1px solid transparent;border-bottom:none;padding:10px 16px;cursor:pointer;font-weight:600;color:var(--ink-2);margin-bottom:-2px}
+.view-tab[aria-selected="true"]{border-color:var(--ink);border-bottom:2px solid var(--paper);background:var(--paper);color:var(--ink)}
+[data-view-panel],#view-methods{padding:22px 0 40px;outline:none}
+.panel-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.routine-name{font-family:var(--serif);font-size:28px;margin:0 0 4px;font-weight:600}
+.routine-sub{margin:0;color:var(--muted);font-size:14px}
+.match-note{margin:0;font-size:13px;color:var(--ink-2);text-align:right;max-width:38ch}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--muted);margin:0 0 4px;font-weight:700}
+.timeline{list-style:none;margin:0;padding:0 0 0 26px;border-left:2px solid var(--rule-strong);position:relative}
+.tl-item{position:relative;padding:0 0 22px}
+.tl-dot{position:absolute;left:-34px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--paper)}
+.tl-item.reconstructed .tl-dot{background:var(--paper);border:2px dashed var(--ink-2)}
+.tl-card{background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;padding:14px 16px}
+.tl-item.reconstructed .tl-card{border-style:dashed;background:transparent}
+.tl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tl-version{font-family:var(--mono);font-weight:700;font-size:15px;background:var(--ink);color:var(--paper);padding:1px 7px;border-radius:2px}
+.tl-item.reconstructed .tl-version{background:var(--ink-2)}
+.tl-date{font-weight:600;color:var(--ink-2)}
+.tl-title{margin:0;font-size:14px;color:var(--muted)}
+.tl-headline{margin:4px 0 10px;font-size:17px;font-weight:600;line-height:1.35}
+.tl-detail{margin:0 0 8px;font-size:13px;color:var(--ink-2)}
+.source-badge{display:inline-block;font-size:12px;padding:1px 7px;border-radius:2px;border:1px solid var(--ink-2);color:var(--ink-2);font-weight:600}
+.source-badge.solid{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.source-badge.dashed{border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:12px;color:var(--ink-2);border:1px solid var(--rule);background:var(--paper);padding:2px 7px;border-radius:2px;max-width:100%;overflow-wrap:anywhere}
+.hash-chip code{word-break:break-all}
+.chip.strong{font-weight:700;color:var(--ink);border-color:var(--rule-strong)}
+.chip.current{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.tl-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:3px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{background:#2b343c}
+.btn.small{padding:4px 9px;font-size:13px;background:var(--paper-2);color:var(--ink)}
+.btn.small:hover{background:var(--accent-soft)}
+.verdict-link{border:1px solid var(--rule-strong);background:var(--paper-2);border-radius:3px;padding:4px 9px;cursor:pointer;font-size:13px;font-weight:700}
+.verdict-link.improved{color:var(--up);border-color:var(--up)}
+.verdict-link.too_early{color:var(--early);border-color:var(--early)}
+.verdict-link.regressed{color:var(--down);border-color:var(--down)}
+.verdict{display:inline-block;font-weight:700;padding:5px 10px;border-radius:3px;border:1px solid;font-size:14px}
+.verdict.improved{background:var(--up-soft);color:var(--up);border-color:var(--up)}
+.verdict.regressed{background:var(--down-soft);color:var(--down);border-color:var(--down)}
+.verdict.flat{background:#ece8dd;color:var(--ink-2);border-color:var(--rule-strong)}
+.verdict.too_early{background:var(--early-soft);color:var(--early);border-color:var(--early);border-style:dashed}
+.verdict.mixed{background:#ece8dd;color:var(--ink);border-color:var(--ink-2)}
+.progression-lane{margin-top:26px;border-top:1px solid var(--rule);padding-top:16px}
+.progression-lane h3{margin:0 0 4px;font-size:18px}
+.count{font-family:var(--mono);background:#ece8dd;padding:1px 6px;border-radius:2px;font-size:14px}
+.lane-note{margin:0 0 8px;color:var(--muted);font-size:13px}
+.prog-list{list-style:none;padding:0;margin:0;font-size:14px}
+.prog-list li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dotted var(--rule);flex-wrap:wrap}
+.prog-list time{font-family:var(--mono);color:var(--muted);min-width:96px}
+.delta.up{color:var(--up);font-weight:700}.delta.down{color:var(--down);font-weight:700}
+.diff-head,.ev-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.diff-head h3,.ev-head h3{font-family:var(--serif);font-size:24px;margin:0;font-weight:600}
+.hashbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.hash-long{font-size:11px;word-break:break-all;max-width:420px;line-height:1.3}
+.hash-label{text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-size:11px;font-weight:700}
+.hash-short{font-size:13px}
+.verify-status{font-size:13px;font-weight:700}
+.verify-status.ok{color:var(--up)}.verify-status.bad{color:var(--down)}
+.verify-note{color:var(--ink-2);font-size:13px;margin:4px 0 2px}
+.window-note{color:var(--ink-2);font-size:14px;margin:4px 0 8px}
+.diff-group{background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;margin:14px 0;overflow:hidden}
+.diff-group h4{margin:0;padding:10px 14px;background:#efece3;border-bottom:1px solid var(--rule);font-size:15px}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+.diff-table th,.diff-table td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+.diff-table thead th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.diff-table td.before{color:var(--ink-2);width:22%;white-space:nowrap}
+.diff-table td.after{font-weight:700;width:26%}
+.diff-table tr.minor .row-label{color:var(--muted)}
+.diff-table tr:last-child td{border-bottom:none}
+.row-label{display:block;font-weight:600}
+.row-detail{font-size:12px;color:var(--muted);margin-top:2px}
+.kind{font-size:11px;color:var(--muted);font-family:var(--mono);background:#ece8dd;padding:0 4px;border-radius:2px;white-space:nowrap}
+.sig{width:28px;text-align:center}
+.sig-dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.sig-dot.major{background:var(--ink)}.sig-dot.minor{background:var(--rule-strong)}
+.diff-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.copy-status{font-size:13px;color:var(--up);min-height:1.2em}
+.ev-meta{color:var(--muted);font-size:14px;margin:2px 0 14px}
+.ex-report{background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;padding:16px;margin:14px 0}
+.ex-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.ex-title-row h4{margin:0;font-size:18px}
+.ex-change-kinds{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.verdict-chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:2px;border:1px solid}
+.verdict-chip.improved{background:var(--up-soft);color:var(--up);border-color:var(--up)}
+.verdict-chip.regressed{background:var(--down-soft);color:var(--down);border-color:var(--down)}
+.verdict-chip.flat{background:#ece8dd;color:var(--ink-2);border-color:var(--rule-strong)}
+.verdict-chip.too_early{background:var(--early-soft);color:var(--early);border-color:var(--early);border-style:dashed}
+.too-early-note{margin:6px 0 10px;padding:8px 10px;border-left:3px solid var(--early);background:var(--early-soft);font-weight:600;color:var(--early)}
+.metrics caption{caption-side:top;text-align:left;font-size:12px;color:var(--muted);padding:0 0 6px}
+.metrics th,.metrics td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right}
+.metrics thead th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);vertical-align:bottom}
+.metrics tbody th{text-align:left;font-weight:600}
+.metrics .win{font-weight:400;text-transform:none;letter-spacing:0;font-size:11px}
+.metrics td.up{color:var(--up);font-weight:700}.metrics td.down{color:var(--down);font-weight:700}.metrics td.flat{color:var(--ink-2)}
+.evidence-details{margin-top:12px}
+.evidence-details summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.ev-table th,.ev-table td{padding:6px 10px;border-bottom:1px solid var(--rule);text-align:left;font-size:13px}
+.ev-table thead th{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+.ev-table .sets-cell{font-family:var(--mono);font-size:12.5px}
+.control-box,.caveats-box{margin:14px 0;padding:14px 16px;border:1px solid var(--rule);border-radius:4px;background:var(--paper-2)}
+.control-box h4,.caveats-box h4{margin:0 0 6px;font-size:15px}
+.control-box p{margin:0}
+.ex-samples{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.sample-chip{font-size:12.5px;color:var(--ink-2);background:#efece3;border:1px solid var(--rule);border-radius:3px;padding:3px 8px;max-width:100%;overflow-wrap:anywhere}
+.sample-chip b{font-family:var(--mono);font-weight:700}
+.sample-cutoff{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.control-counts{font-size:13px;color:var(--ink-2);font-weight:600;margin:0 0 8px!important}
+.control-table{margin:0 0 10px;font-size:13px}
+.control-table caption{caption-side:top;text-align:left;font-size:12px;color:var(--muted);padding:0 0 6px}
+.control-table th,.control-table td{padding:6px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.control-table thead th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.control-table tbody th{font-weight:600}
+.control-table td.up{color:var(--up);font-weight:700}.control-table td.down{color:var(--down);font-weight:700}.control-table td.flat{color:var(--ink-2)}
+.control-table .win{font-weight:400;text-transform:none;letter-spacing:0;font-size:11px}
+.caveats-box ul{margin:0;padding-left:18px}
+.caveats-box li{margin:4px 0}
+.excluded-note{font-size:13px;color:var(--muted)}
+.methods-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.methods-grid section{background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;padding:14px 16px}
+.methods-grid h3{font-family:var(--serif);margin:0 0 6px;font-size:19px}
+.methods-grid h4{margin:10px 0 4px}
+.methods-grid ul{margin:0;padding-left:18px}
+.methods-grid li{margin:4px 0;font-size:14px}
+.field-scope{width:100%;border-collapse:collapse;margin:4px 0 10px;font-size:13px;table-layout:fixed}
+.field-scope caption{caption-side:top;text-align:left;font-size:12px;color:var(--muted);padding:0 0 4px}
+.field-scope th,.field-scope td{padding:6px 8px;border:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.field-scope thead th{background:var(--paper);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);width:50%}
+.empty-state{background:var(--paper-2);border:1px dashed var(--rule-strong);border-radius:4px;padding:22px;color:var(--ink-2)}
+.empty-state h3{margin:0 0 6px;font-family:var(--serif)}
+footer{border-top:3px double var(--rule-strong);padding:18px 0 36px;color:var(--muted);font-size:13px}
+footer p{margin:4px 0}
+@media (max-width:760px){
+  .hash-long{display:none}
+  .hash-full{display:none}
+  .methods-grid{grid-template-columns:1fr}
+  .hero .sub{font-size:16px}
+  .match-note{text-align:left}
+  .diff-table td.before,.diff-table td.after{white-space:normal}
+  .view-tab{padding:9px 11px}
+  .wrap{padding:0 14px}
+  .timeline{padding-left:18px}
+  .tl-dot{left:-26px}
+}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto;transition:none!important;animation:none!important} }
+@media print{ .top,.sample-banner,footer{position:static} .views,.routines,.diff-actions,button{display:none!important} [hidden]{display:none!important} }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand"><span class="mark" aria-hidden="true">▤</span>Program Ledger</div>
+    <span class="tag">Independent companion for Hevy</span>
+  </div>
+</header>
+<div class="sample-banner" role="note"><strong>Sample data</strong> · Synthetic data · offline demo · no Hevy account connected · 12-week synthetic training log (2026-10-05 → 2026-12-27). No personal data is shown.</div>
+<main id="main" class="wrap" tabindex="-1">
+  <section class="hero">
+    <h1>The changelog for your Hevy routine.</h1>
+    <p class="sub">See what changed in your Hevy routine, when, and whether it worked. Hevy overwrites a routine when you edit it; Program Ledger preserves every distinct routine version it observes at sync time and shows what changed before and after, with the limits stated. Routine-linked workouts can help reconstruct some structural changes between snapshots, but they cannot recover every edit or every intermediate version. This page is an offline core demo; hosted sync not included.</p>
+    <ul class="facts">
+      <li>Read-only: <code>read-routine</code> <code>read-workout</code> <code>read-exercise</code> <code>read-profile</code></li>
+      <li>No AI model or LLM</li>
+      <li>No body measurements</li>
+      <li>Same data → same hash, same change list</li>
+    </ul>
+    <nav class="routines" role="tablist" aria-label="Routines"><button type="button" class="routine-btn" role="tab" id="rtab-push-a" aria-selected="true" aria-controls="rpanel-push-a" tabindex="0" data-routine="pl-push-a">Push A · Hypertrophy Block</button><button type="button" class="routine-btn" role="tab" id="rtab-pull-a" aria-selected="false" aria-controls="rpanel-pull-a" tabindex="-1" data-routine="pl-pull-a">Pull A</button><button type="button" class="routine-btn" role="tab" id="rtab-legs-a" aria-selected="false" aria-controls="rpanel-legs-a" tabindex="-1" data-routine="pl-legs-a">Legs A</button></nav>
+    <nav class="views" role="tablist" aria-label="Views">
+      <button type="button" class="view-tab" role="tab" id="tab-timeline" data-view="timeline" aria-selected="true" aria-controls="push-a-timeline pull-a-timeline legs-a-timeline">Timeline</button>
+      <button type="button" class="view-tab" role="tab" id="tab-diff" data-view="diff" aria-selected="false" aria-controls="push-a-diff pull-a-diff legs-a-diff" tabindex="-1">Diff</button>
+      <button type="button" class="view-tab" role="tab" id="tab-evidence" data-view="evidence" aria-selected="false" aria-controls="push-a-evidence pull-a-evidence legs-a-evidence" tabindex="-1">Did it work?</button>
+      <button type="button" class="view-tab" role="tab" id="tab-methods" data-view="methods" aria-selected="false" aria-controls="view-methods" tabindex="-1">Open methods</button>
+    </nav>
+  </section>
+  <div id="view-timeline">
+        <div class="routine-panel" id="rpanel-push-a" role="tabpanel" aria-labelledby="rtab-push-a" data-routine-panel="pl-push-a">
+          <div data-view-panel="timeline" id="push-a-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+    <div class="panel-head">
+      <div>
+        <h2 class="routine-name">Push A · Hypertrophy Block</h2>
+        <p class="routine-sub">Hypertrophy Block · 3 snapshots · 36 routine sessions · last session Dec 25, 2026 · as of Dec 27, 2026 · 12:00 UTC</p>
+      </div>
+      <p class="match-note">The latest logged session has the same tracked structural signature as the current snapshot. Workout history does not verify every routine target, note, or setting.</p>
+    </div>
+    <ol class="timeline" aria-label="Routine versions">
+    <li class="tl-item reconstructed" data-entry="rec-0">
+      <span class="tl-dot" aria-hidden="true"></span>
+      <div class="tl-card">
+        <div class="tl-head">
+          <span class="tl-version">Log start</span>
+          <span class="tl-date">Oct 5, 2026</span>
+          <span class="source-badge dashed">Reconstructed from workouts · high confidence</span>
+        </div>
+        <p class="tl-title">Structure from logged workouts (no stored snapshot)</p>
+        <p class="tl-headline">Structure seen in the first 3 logged sessions: Bench Press (Barbell) (3 sets) · Overhead Press (Barbell) (3 sets) · Cable Fly (Cable) (3 sets) · Dip (Bodyweight) (3 sets)</p>
+        
+        <div class="chips"><span class="chip">3 sessions in this block</span></div>
+        <div class="tl-actions"></div>
+      </div>
+    </li>
+    <li class="tl-item snapshot" data-entry="snap-1">
+      <span class="tl-dot" aria-hidden="true"></span>
+      <div class="tl-card">
+        <div class="tl-head">
+          <span class="tl-version">v1</span>
+          <span class="tl-date">Oct 12, 2026</span>
+          <span class="source-badge solid">Snapshot</span>
+        </div>
+        <p class="tl-title">Push A</p>
+        <p class="tl-headline">First snapshot captured: 4 exercises · 12 sets</p>
+        
+        <div class="chips"><span class="chip hash-chip" title="e2df25bb58b170213cba92b10a9368f8b0b3791d2d72125c466dfbfd3aba86fb">SHA-256 <code>e2df25bb…</code></span><span class="chip">4 exercises · 12 sets</span></div>
+        <div class="tl-actions"></div>
+      </div>
+    </li>
+    <li class="tl-item snapshot" data-entry="snap-2">
+      <span class="tl-dot" aria-hidden="true"></span>
+      <div class="tl-card">
+        <div class="tl-head">
+          <span class="tl-version">v2</span>
+          <span class="tl-date">Oct 26, 2026</span>
+          <span class="source-badge solid">Snapshot</span>
+        </div>
+        <p class="tl-title">Push A</p>
+        <p class="tl-headline">Bench Press (Barbell): 3 → 4 sets (+1), weight target 80 kg → 82.5 kg (sets 1–3), rep target 8–12 → 5–8 (sets 1–3)</p>
+        
+        <div class="chips"><span class="chip hash-chip" title="2ee3f40de6f5d027e1c30dea2844bb36cf75a74b35e001e86ba2f6d7ec4c6821">SHA-256 <code>2ee3f40d…</code></span><span class="chip">4 exercises · 13 sets</span></div>
+        <div class="tl-actions"><button type="button" class="verdict-link improved" data-goto-view="evidence" data-boundary="snap-2">Improved +4.2% estimated 1RM · Bench Press (Barbell) →</button><button type="button" class="btn small" data-goto-view="diff" data-boundary="snap-2">View diff</button><button type="button" class="btn small" data-goto-view="evidence" data-boundary="snap-2">Did it work?</button></div>
+      </div>
+    </li>
+    <li class="tl-item snapshot" data-entry="snap-3">
+      <span class="tl-dot" aria-hidden="true"></span>
+      <div class="tl-card">
+        <div class="tl-head">
+          <span class="tl-version">v3</span>
+          <span class="tl-date">Dec 23, 2026</span>
+          <span class="source-badge solid">Snapshot</span><span class="chip current">Current</span>
+        </div>
+        <p class="tl-title">Push A · Hypertrophy Block</p>
+        <p class="tl-headline">Routine renamed &quot;Push A&quot; → &quot;Push A · Hypertrophy Block&quot;, Folder &quot;Upper Body&quot; → &quot;Hypertrophy Block&quot; · Incline Dumbbell Press: added (3 sets) · Overhead Press (Barbell): superset formed with Triceps Pushdown · +2 more</p>
+        
+        <div class="chips"><span class="chip hash-chip" title="9dfcd324d54eb1702affce6b1fb87595e46b1300a93277bb189120ee0b3afc1f">SHA-256 <code>9dfcd324…</code></span><span class="chip">4 exercises · 13 sets</span></div>
+        <div class="tl-actions"><button type="button" class="verdict-link too_early" data-goto-view="evidence" data-boundary="snap-3">Too early: Overhead Press (Barbell) has 2 eligible e1RM sessions after the change (need at least 3). →</button><button type="button" class="btn small" data-goto-view="diff" data-boundary="snap-3">View diff</button><button type="button" class="btn small" data-goto-view="evidence" data-boundary="snap-3">Did it work?</button></div>
+      </div>
+    </li></ol>
+    
+    <section class="progression-lane" aria-labelledby="push-a-prog-h">
+      <h3 id="push-a-prog-h">Progression <span class="count">12</span></h3>
+      <p class="lane-note">Higher weight or reps with the same session structure are progression, not a program change.
+      Showing the latest 6 of 12.</p>
+      <ul class="prog-list"><li><time>Dec 25, 2026</time> <span>Incline Dumbbell Press: 30 kg × 10 → 30 kg × 11 (estimated 1RM 40 → 41 kg)</span> <span class="delta up">+2.5%</span></li><li><time>Dec 16, 2026</time> <span>Bench Press (Barbell): 95 kg × 7 → 95 kg × 8 (estimated 1RM 117.2 → 120.3 kg)</span> <span class="delta up">+2.6%</span></li><li><time>Dec 2, 2026</time> <span>Bench Press (Barbell): 95 kg × 7 → 95 kg × 8 (estimated 1RM 117.2 → 120.3 kg)</span> <span class="delta up">+2.6%</span></li><li><time>Nov 23, 2026</time> <span>Triceps Pushdown: 25 kg × 12 → 27.5 kg × 12 (estimated 1RM 35 → 38.5 kg)</span> <span class="delta up">+10%</span></li><li><time>Nov 23, 2026</time> <span>Cable Fly (Cable): 20 kg × 12 → 22.5 kg × 12 (estimated 1RM 28 → 31.5 kg)</span> <span class="delta up">+12.5%</span></li><li><time>Nov 23, 2026</time> <span>Overhead Press (Barbell): 45 kg × 10 → 47.5 kg × 10 (estimated 1RM 60 → 63.3 kg)</span> <span class="delta up">+5.5%</span></li></ul>
+    </section>
+    </div>
+          <div data-view-panel="diff" id="push-a-diff" role="tabpanel" aria-labelledby="tab-diff" hidden><div class="boundary-block" data-diff-for="snap-2">
+    <div class="diff-head">
+      <div>
+        <p class="kicker">Diff</p>
+        <h3>Push A · v1 → v2 <span class="source-badge solid">Snapshot</span></h3>
+      </div>
+      <div class="hashbox">
+        <span class="hash-label">SHA-256</span>
+        <code class="hash-short">2ee3f40d…</code>
+        <code class="hash-long">2ee3f40de6f5d027e1c30dea2844bb36cf75a74b35e001e86ba2f6d7ec4c6821</code>
+        <button type="button" class="btn small verify-btn" data-verify="v2">Verify ✓</button>
+        <span class="verify-status" role="status" aria-live="polite" data-verify-status="v2"></span>
+      </div>
+    </div>
+    <p class="verify-note">Verify checks that the exported canonical JSON matches its SHA-256 digest. It does not independently prove who captured the snapshot or when.</p>
+    <p class="window-note">Change happened between Oct 12, 2026 · 06:00 UTC and Oct 26, 2026 · 06:00 UTC (captured at snapshot v2).</p>
+    <div class="chips">
+      <span class="chip strong">5 changes</span>
+      <span class="chip">3 major</span>
+      <span class="chip">2 minor</span>
+    </div>
+    
+    <div class="diff-groups"><section class="diff-group"><h4>Bench Press (Barbell)</h4><table class="diff-table"><thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col"><span class="sr">Significance</span></th></tr></thead><tbody><tr class="minor"><td class="change-cell"><span class="row-label">rest 120 s → 90 s</span> <span class="kind">rest changed</span></td><td class="before">120 s</td><td class="after">90 s</td><td class="sig"><span class="sig-dot minor" title="minor"></span><span class="sr">minor</span></td></tr><tr class="minor"><td class="change-cell"><span class="row-label">note added &quot;Pause on the chest&quot;</span> <span class="kind">note added</span></td><td class="before">—</td><td class="after">“Pause on the chest”</td><td class="sig"><span class="sig-dot minor" title="minor"></span><span class="sr">minor</span></td></tr><tr class="major"><td class="change-cell"><span class="row-label">3 → 4 sets (+1)</span> <span class="kind">sets added</span><div class="row-detail">82.5 kg · 5–8 reps</div></td><td class="before">3 sets</td><td class="after">4 sets</td><td class="sig"><span class="sig-dot major" title="major"></span><span class="sr">major</span></td></tr><tr class="major"><td class="change-cell"><span class="row-label">weight target 80 kg → 82.5 kg (sets 1–3)</span> <span class="kind">weight target changed</span></td><td class="before">80 kg</td><td class="after">82.5 kg</td><td class="sig"><span class="sig-dot major" title="major"></span><span class="sr">major</span></td></tr><tr class="major"><td class="change-cell"><span class="row-label">rep target 8–12 → 5–8 (sets 1–3)</span> <span class="kind">rep range changed</span></td><td class="before">8–12</td><td class="after">5–8</td><td class="sig"><span class="sig-dot major" title="major"></span><span class="sr">major</span></td></tr></tbody></table></section></div>
+    <div class="diff-actions">
+      <button type="button" class="btn" data-copy-summary="push-a-snap-2">Copy summary</button>
+      <button type="button" class="btn" data-download-routine="pl-push-a">Download JSON</button>
+      <button type="button" class="btn" data-goto-view="evidence" data-boundary="snap-2">Did it work? →</button>
+    </div>
+    <p class="copy-status" role="status" aria-live="polite"></p>
+    <textarea class="sr" id="summary-push-a-snap-2" readonly aria-hidden="true" tabindex="-1">Push A · v1 → v2 · Oct 26, 2026 · 06:00 UTC · 5 changes · SHA-256 2ee3f40de6f5d027e1c30dea2844bb36cf75a74b35e001e86ba2f6d7ec4c6821
+- Bench Press (Barbell): rest 120 s → 90 s
+- Bench Press (Barbell): note added &quot;Pause on the chest&quot;
+- Bench Press (Barbell): 3 → 4 sets (+1)
+- Bench Press (Barbell): weight target 80 kg → 82.5 kg (sets 1–3)
+- Bench Press (Barbell): rep target 8–12 → 5–8 (sets 1–3)</textarea>
+    </div><div class="boundary-block" data-diff-for="snap-3" hidden>
+    <div class="diff-head">
+      <div>
+        <p class="kicker">Diff</p>
+        <h3>Push A · Hypertrophy Block · v2 → v3 <span class="source-badge solid">Snapshot</span></h3>
+      </div>
+      <div class="hashbox">
+        <span class="hash-label">SHA-256</span>
+        <code class="hash-short">9dfcd324…</code>
+        <code class="hash-long">9dfcd324d54eb1702affce6b1fb87595e46b1300a93277bb189120ee0b3afc1f</code>
+        <button type="button" class="btn small verify-btn" data-verify="v3">Verify ✓</button>
+        <span class="verify-status" role="status" aria-live="polite" data-verify-status="v3"></span>
+      </div>
+    </div>
+    <p class="verify-note">Verify checks that the exported canonical JSON matches its SHA-256 digest. It does not independently prove who captured the snapshot or when.</p>
+    <p class="window-note">Change happened between Oct 26, 2026 · 06:00 UTC and Dec 23, 2026 · 06:00 UTC (captured at snapshot v3).</p>
+    <div class="chips">
+      <span class="chip strong">7 changes</span>
+      <span class="chip">5 major</span>
+      <span class="chip">2 minor</span>
+    </div>
+    
+    <div class="diff-groups"><section class="diff-group"><h4>Routine</h4><table class="diff-table"><thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col"><span class="sr">Significance</span></th></tr></thead><tbody><tr class="minor"><td class="change-cell"><span class="row-label">Routine renamed &quot;Push A&quot; → &quot;Push A · Hypertrophy Block&quot;</span> <span class="kind">routine renamed</span></td><td class="before">“Push A”</td><td class="after">“Push A · Hypertrophy Block”</td><td class="sig"><span class="sig-dot minor" title="minor"></span><span class="sr">minor</span></td></tr><tr class="minor"><td class="change-cell"><span class="row-label">Folder &quot;Upper Body&quot; → &quot;Hypertrophy Block&quot;</span> <span class="kind">folder moved</span></td><td class="before">Folder 1</td><td class="after">Folder 2</td><td class="sig"><span class="sig-dot minor" title="minor"></span><span class="sr">minor</span></td></tr></tbody></table></section><section class="diff-group"><h4>Incline Dumbbell Press</h4><table class="diff-table"><thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col"><span class="sr">Significance</span></th></tr></thead><tbody><tr class="major"><td class="change-cell"><span class="row-label">added (3 sets)</span> <span class="kind">exercise added</span><div class="row-detail">30 kg · 8–12 reps; 30 kg · 8–12 reps; 30 kg · 8–12 reps</div></td><td class="before">—</td><td class="after">Added · 3 sets</td><td class="sig"><span class="sig-dot major" title="major"></span><span class="sr">major</span></td></tr></tbody></table></section><section class="diff-group"><h4>Overhead Press (Barbell)</h4><table class="diff-table"><thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col"><span class="sr">Significance</span></th></tr></thead><tbody><tr class="major"><td class="change-cell"><span class="row-label">superset formed with Triceps Pushdown</span> <span class="kind">superset changed</span></td><td class="before">none</td><td class="after">Overhead Press (Barbell) + Triceps Pushdown</td><td class="sig"><span class="sig-dot major" title="major"></span><span class="sr">major</span></td></tr></tbody></table></section><section class="diff-group"><h4>Triceps Pushdown</h4><table class="diff-table"><thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col"><span class="sr">Significance</span></th></tr></thead><tbody><tr class="major"><td class="change-cell"><span class="row-label">superset formed with Overhead Press (Barbell)</span> <span class="kind">superset changed</span></td><td class="before">none</td><td class="after">Overhead Press (Barbell) + Triceps Pushdown</td><td class="sig"><span class="sig-dot major" title="major"></span><span class="sr">major</span></td></tr><tr class="major"><td class="change-cell"><span class="row-label">reps target 12 → 15 (sets 1–3)</span> <span class="kind">reps target changed</span></td><td class="before">12</td><td class="after">15</td><td class="sig"><span class="sig-dot major" title="major"></span><span class="sr">major</span></td></tr></tbody></table></section><section class="diff-group"><h4>Cable Fly (Cable)</h4><table class="diff-table"><thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col"><span class="sr">Significance</span></th></tr></thead><tbody><tr class="major"><td class="change-cell"><span class="row-label">removed (was 3 sets)</span> <span class="kind">exercise removed</span></td><td class="before">3 sets · 20 kg · 12–15 reps; 20 kg · 12–15 reps; 20 kg · 12–15 reps</td><td class="after">—</td><td class="sig"><span class="sig-dot major" title="major"></span><span class="sr">major</span></td></tr></tbody></table></section></div>
+    <div class="diff-actions">
+      <button type="button" class="btn" data-copy-summary="push-a-snap-3">Copy summary</button>
+      <button type="button" class="btn" data-download-routine="pl-push-a">Download JSON</button>
+      <button type="button" class="btn" data-goto-view="evidence" data-boundary="snap-3">Did it work? →</button>
+    </div>
+    <p class="copy-status" role="status" aria-live="polite"></p>
+    <textarea class="sr" id="summary-push-a-snap-3" readonly aria-hidden="true" tabindex="-1">Push A · Hypertrophy Block · v2 → v3 · Dec 23, 2026 · 06:00 UTC · 7 changes · SHA-256 9dfcd324d54eb1702affce6b1fb87595e46b1300a93277bb189120ee0b3afc1f
+- Routine renamed &quot;Push A&quot; → &quot;Push A · Hypertrophy Block&quot;
+- Folder &quot;Upper Body&quot; → &quot;Hypertrophy Block&quot;
+- Incline Dumbbell Press: added (3 sets)
+- Overhead Press (Barbell): superset formed with Triceps Pushdown
+- Triceps Pushdown: superset formed with Overhead Press (Barbell)
+- Triceps Pushdown: reps target 12 → 15 (sets 1–3)
+- Cable Fly (Cable): removed (was 3 sets)</textarea>
+    </div>
+            <p class="lane-note">JSON download includes the canonical snapshot JSON so the SHA-256 can be recomputed elsewhere.</p>
+          </div>
+          <div data-view-panel="evidence" id="push-a-evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden><div class="boundary-block" data-evidence-for="snap-2">
+    <div class="ev-head">
+      <div>
+        <p class="kicker">Did it work?</p>
+        <h3>Bench Press (Barbell) · change captured Oct 26, 2026 · 06:00 UTC</h3>
+      </div>
+      <span class="verdict improved">Improved +4.2% estimated 1RM · Bench Press (Barbell)</span>
+    </div>
+    <p class="ev-meta">5 changes in this snapshot · 6 routine sessions before vs 6 after ·
+    sessions per week 3 → 3 ·
+    confidence: descriptive, not causal</p>
+    
+    
+        <article class="ex-report" data-verdict="improved">
+          <div class="ex-title-row">
+            <h4>Bench Press (Barbell)</h4>
+            <span class="verdict-chip improved">Improved</span>
+            <span class="ex-change-kinds">rest changed, sets added, weight target changed, rep range changed</span>
+          </div>
+          
+          <p class="ex-samples" aria-label="Session counts before and after the change"><span class="sample-chip" data-sample="routine">Routine sessions <b>6</b> before / <b>6</b> after</span><span class="sample-chip" data-sample="exercise">Bench Press (Barbell) sessions logged <b>6</b> before / <b>6</b> after</span><span class="sample-chip sample-cutoff" data-sample="eligible">Eligible e1RM sessions <b>6</b> before / <b>6</b> after</span></p>
+          <div class="table-scroll">
+          <table class="metrics">
+            <caption>Median of per-session values · estimated 1RM uses Epley on the best eligible working set</caption>
+            <thead><tr><th scope="col">Metric</th>
+              <th scope="col">Before<br><span class="win">Oct 12, 2026 – Oct 23, 2026 · 6 routine sessions</span></th>
+              <th scope="col">After<br><span class="win">Oct 26, 2026 – Nov 6, 2026 · 6 routine sessions</span></th>
+              <th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Est. 1RM (median)</th><td>108 kg</td><td>112.5 kg</td><td class="up">+4.2%</td></tr>
+              <tr><th scope="row">Volume load (median)</th><td>2,400 kg</td><td>2,372.5 kg</td><td class="down">−1.1%</td></tr>
+              <tr><th scope="row">Working sets / session</th><td>3</td><td>4</td><td>+1</td></tr>
+              <tr><th scope="row">RPE (median)</th><td>8.5 (n=18 sets)</td><td>8.5 (n=24 sets)</td><td>—</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <details class="evidence-details">
+            <summary>Evidence · sets logged (12 exercise sessions, 18 working sets before · 24 after)</summary>
+            <div class="table-scroll"><table class="ev-table">
+              <thead><tr><th scope="col">Window</th><th scope="col">Date</th><th scope="col">Sets (weight × reps)</th></tr></thead>
+              <tbody><tr><td>Before</td><td><time>Oct 12, 2026</time></td><td class="sets-cell">80×10 · 80×10 · 80×8</td></tr><tr><td>Before</td><td><time>Oct 14, 2026</time></td><td class="sets-cell">80×10 · 80×10 · 80×9</td></tr><tr><td>Before</td><td><time>Oct 16, 2026</time></td><td class="sets-cell">80×10 · 80×10 · 80×9</td></tr><tr><td>Before</td><td><time>Oct 19, 2026</time></td><td class="sets-cell">80×11 · 80×10 · 80×10</td></tr><tr><td>Before</td><td><time>Oct 21, 2026</time></td><td class="sets-cell">80×11 · 80×11 · 80×9</td></tr><tr><td>Before</td><td><time>Oct 23, 2026</time></td><td class="sets-cell">80×11 · 80×11 · 80×10</td></tr><tr><td>After</td><td><time>Oct 26, 2026</time></td><td class="sets-cell">87.5×8 · 85×8 · 85×7 · 82.5×7</td></tr><tr><td>After</td><td><time>Oct 28, 2026</time></td><td class="sets-cell">87.5×8 · 87.5×7 · 85×7 · 82.5×6</td></tr><tr><td>After</td><td><time>Oct 30, 2026</time></td><td class="sets-cell">90×7 · 87.5×7 · 85×6 · 82.5×6</td></tr><tr><td>After</td><td><time>Nov 2, 2026</time></td><td class="sets-cell">90×8 · 87.5×7 · 85×7 · 85×6</td></tr><tr><td>After</td><td><time>Nov 4, 2026</time></td><td class="sets-cell">92.5×7 · 90×7 · 87.5×6 · 85×6</td></tr><tr><td>After</td><td><time>Nov 6, 2026</time></td><td class="sets-cell">92.5×7 · 90×7 · 90×6 · 87.5×6</td></tr></tbody>
+            </table></div>
+          </details>
+        </article>
+    
+    <section class="control-box">
+      <h4>Control group</h4>
+      <p class="control-counts">Candidates 3 · in control median 3 · descriptive only 0 · excluded 0</p>
+      <div class="table-scroll"><table class="control-table"><caption>Control lifts · eligible e1RM sessions before / after</caption><thead><tr><th scope="col">Exercise</th><th scope="col">Eligible e1RM sessions<br><span class="win">before / after</span></th><th scope="col">Change</th><th scope="col">Status</th></tr></thead><tbody><tr data-control="eligible"><th scope="row">Overhead Press (Barbell)</th><td>6 / 6</td><td class="flat">0%</td><td>Eligible · in control median and flag</td></tr><tr data-control="eligible"><th scope="row">Triceps Pushdown</th><td>6 / 6</td><td class="flat">0%</td><td>Eligible · in control median and flag</td></tr><tr data-control="eligible"><th scope="row">Cable Fly (Cable)</th><td>6 / 6</td><td class="flat">0%</td><td>Eligible · in control median and flag</td></tr></tbody></table></div>
+      <p>3 unchanged lifts (Overhead Press (Barbell), Triceps Pushdown, Cable Fly (Cable)) moved a median of 0% over the same windows. Bench Press (Barbell) moved +4.2%.</p>
+    </section>
+    <section class="caveats-box">
+      <h4>What this can't tell you</h4>
+      <ul><li>Small sample: 6 routine sessions before vs 6 after. Each window holds at most 6 sessions; each exercise card lists its own eligible e1RM session counts.</li><li>This snapshot contains 5 changes. A difference after it cannot be attributed to a single edit on its own.</li><li>Hevy&#x27;s API does not include sleep, nutrition, stress or heart rate, so none of those are adjusted for.</li><li>Loads and reps are self-selected, and sessions are not a controlled trial.</li><li>Medians summarise the sessions; they are not a significance test, and with a sample this small noise can move them.</li><li>This card describes what was logged before and after the change. It does not show that the edit is what produced the difference.</li></ul>
+    </section>
+    <div class="diff-actions">
+      <button type="button" class="btn" data-goto-view="methods">How we calculated this</button>
+      <button type="button" class="btn" data-goto-view="diff" data-boundary="snap-2">← Back to diff</button>
+      <button type="button" class="btn" data-goto-view="timeline">Back to timeline</button>
+    </div>
+    </div><div class="boundary-block" data-evidence-for="snap-3" hidden>
+    <div class="ev-head">
+      <div>
+        <p class="kicker">Did it work?</p>
+        <h3>3 affected exercises · change captured Dec 23, 2026 · 06:00 UTC</h3>
+      </div>
+      <span class="verdict too_early">Too early: Overhead Press (Barbell) has 2 eligible e1RM sessions after the change (need at least 3).</span>
+    </div>
+    <p class="ev-meta">7 changes in this snapshot · 6 routine sessions before vs 2 after ·
+    sessions per week 3 → 3.3 ·
+    confidence: descriptive, not causal</p>
+    <p class="excluded-note">Not scored: Cable Fly (Cable) (removed in this change, so there is nothing to measure after it).</p>
+    
+        <article class="ex-report" data-verdict="too_early">
+          <div class="ex-title-row">
+            <h4>Incline Dumbbell Press</h4>
+            <span class="verdict-chip too_early">Too early</span>
+            <span class="ex-change-kinds">exercise added</span>
+          </div>
+          <p class="too-early-note">Too early: Incline Dumbbell Press is new in this change, so there are no sessions before it (the comparison needs at least 3 eligible e1RM sessions and 2 working sets on each side).</p>
+          <p class="ex-samples" aria-label="Session counts before and after the change"><span class="sample-chip" data-sample="routine">Routine sessions <b>6</b> before / <b>2</b> after</span><span class="sample-chip" data-sample="exercise">Incline Dumbbell Press sessions logged <b>0</b> before / <b>2</b> after</span><span class="sample-chip sample-cutoff" data-sample="eligible">Eligible e1RM sessions <b>0</b> before / <b>2</b> after</span></p>
+          <div class="table-scroll">
+          <table class="metrics">
+            <caption>Median of per-session values · estimated 1RM uses Epley on the best eligible working set</caption>
+            <thead><tr><th scope="col">Metric</th>
+              <th scope="col">Before<br><span class="win">Dec 9, 2026 – Dec 21, 2026 · 6 routine sessions</span></th>
+              <th scope="col">After<br><span class="win">Dec 23, 2026 – Dec 25, 2026 · 2 routine sessions</span></th>
+              <th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Est. 1RM (median)</th><td>—</td><td>40.5 kg</td><td class="flat">—</td></tr>
+              <tr><th scope="row">Volume load (median)</th><td>—</td><td>900 kg</td><td class="flat">—</td></tr>
+              <tr><th scope="row">Working sets / session</th><td>—</td><td>3</td><td>—</td></tr>
+              <tr><th scope="row">RPE (median)</th><td>— (n=0, needs 3)</td><td>8.5 (n=6 sets)</td><td>—</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <details class="evidence-details">
+            <summary>Evidence · sets logged (2 exercise sessions, 0 working sets before · 6 after)</summary>
+            <div class="table-scroll"><table class="ev-table">
+              <thead><tr><th scope="col">Window</th><th scope="col">Date</th><th scope="col">Sets (weight × reps)</th></tr></thead>
+              <tbody><tr><td>After</td><td><time>Dec 23, 2026</time></td><td class="sets-cell">30×10 · 30×10 · 30×9</td></tr><tr><td>After</td><td><time>Dec 25, 2026</time></td><td class="sets-cell">30×11 · 30×10 · 30×10</td></tr></tbody>
+            </table></div>
+          </details>
+        </article>
+        <article class="ex-report" data-verdict="too_early">
+          <div class="ex-title-row">
+            <h4>Overhead Press (Barbell)</h4>
+            <span class="verdict-chip too_early">Too early</span>
+            <span class="ex-change-kinds">superset changed</span>
+          </div>
+          <p class="too-early-note">Too early: Overhead Press (Barbell) has 2 eligible e1RM sessions after the change (need at least 3).</p>
+          <p class="ex-samples" aria-label="Session counts before and after the change"><span class="sample-chip" data-sample="routine">Routine sessions <b>6</b> before / <b>2</b> after</span><span class="sample-chip" data-sample="exercise">Overhead Press (Barbell) sessions logged <b>6</b> before / <b>2</b> after</span><span class="sample-chip sample-cutoff" data-sample="eligible">Eligible e1RM sessions <b>6</b> before / <b>2</b> after</span></p>
+          <div class="table-scroll">
+          <table class="metrics">
+            <caption>Median of per-session values · estimated 1RM uses Epley on the best eligible working set</caption>
+            <thead><tr><th scope="col">Metric</th>
+              <th scope="col">Before<br><span class="win">Dec 9, 2026 – Dec 21, 2026 · 6 routine sessions</span></th>
+              <th scope="col">After<br><span class="win">Dec 23, 2026 – Dec 25, 2026 · 2 routine sessions</span></th>
+              <th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Est. 1RM (median)</th><td>63.3 kg</td><td>61.8 kg</td><td class="flat">—</td></tr>
+              <tr><th scope="row">Volume load (median)</th><td>1,377.5 kg</td><td>1,258.8 kg</td><td class="flat">—</td></tr>
+              <tr><th scope="row">Working sets / session</th><td>3</td><td>3</td><td>—</td></tr>
+              <tr><th scope="row">RPE (median)</th><td>8.5 (n=18 sets)</td><td>9 (n=6 sets)</td><td>—</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <details class="evidence-details">
+            <summary>Evidence · sets logged (8 exercise sessions, 18 working sets before · 6 after)</summary>
+            <div class="table-scroll"><table class="ev-table">
+              <thead><tr><th scope="col">Window</th><th scope="col">Date</th><th scope="col">Sets (weight × reps)</th></tr></thead>
+              <tbody><tr><td>Before</td><td><time>Dec 9, 2026</time></td><td class="sets-cell">47.5×10 · 47.5×10 · 47.5×10</td></tr><tr><td>Before</td><td><time>Dec 11, 2026</time></td><td class="sets-cell">47.5×10 · 47.5×10 · 47.5×9</td></tr><tr><td>Before</td><td><time>Dec 14, 2026</time></td><td class="sets-cell">47.5×10 · 47.5×10 · 47.5×9</td></tr><tr><td>Before</td><td><time>Dec 16, 2026</time></td><td class="sets-cell">47.5×10 · 47.5×10 · 47.5×10</td></tr><tr><td>Before</td><td><time>Dec 18, 2026</time></td><td class="sets-cell">47.5×10 · 47.5×10 · 47.5×9</td></tr><tr><td>Before</td><td><time>Dec 21, 2026</time></td><td class="sets-cell">47.5×10 · 47.5×10 · 47.5×9</td></tr><tr><td>After</td><td><time>Dec 23, 2026</time></td><td class="sets-cell">47.5×9 · 47.5×9 · 47.5×8</td></tr><tr><td>After</td><td><time>Dec 25, 2026</time></td><td class="sets-cell">47.5×9 · 47.5×9 · 47.5×9</td></tr></tbody>
+            </table></div>
+          </details>
+        </article>
+        <article class="ex-report" data-verdict="too_early">
+          <div class="ex-title-row">
+            <h4>Triceps Pushdown</h4>
+            <span class="verdict-chip too_early">Too early</span>
+            <span class="ex-change-kinds">superset changed, reps target changed</span>
+          </div>
+          <p class="too-early-note">Too early: no eligible weighted working sets for Triceps Pushdown on one side (after: 0 of 3 eligible e1RM sessions; weight above 0 and 1–12 reps are needed for an estimated 1RM).</p>
+          <p class="ex-samples" aria-label="Session counts before and after the change"><span class="sample-chip" data-sample="routine">Routine sessions <b>6</b> before / <b>2</b> after</span><span class="sample-chip" data-sample="exercise">Triceps Pushdown sessions logged <b>6</b> before / <b>2</b> after</span><span class="sample-chip sample-cutoff" data-sample="eligible">Eligible e1RM sessions <b>6</b> before / <b>0</b> after</span></p>
+          <div class="table-scroll">
+          <table class="metrics">
+            <caption>Median of per-session values · estimated 1RM uses Epley on the best eligible working set</caption>
+            <thead><tr><th scope="col">Metric</th>
+              <th scope="col">Before<br><span class="win">Dec 9, 2026 – Dec 21, 2026 · 6 routine sessions</span></th>
+              <th scope="col">After<br><span class="win">Dec 23, 2026 – Dec 25, 2026 · 2 routine sessions</span></th>
+              <th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Est. 1RM (median)</th><td>38.5 kg</td><td>—</td><td class="flat">—</td></tr>
+              <tr><th scope="row">Volume load (median)</th><td>976.3 kg</td><td>1,182.5 kg</td><td class="flat">—</td></tr>
+              <tr><th scope="row">Working sets / session</th><td>3</td><td>3</td><td>—</td></tr>
+              <tr><th scope="row">RPE (median)</th><td>— (n=0, needs 3)</td><td>— (n=0, needs 3)</td><td>—</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <details class="evidence-details">
+            <summary>Evidence · sets logged (8 exercise sessions, 18 working sets before · 6 after)</summary>
+            <div class="table-scroll"><table class="ev-table">
+              <thead><tr><th scope="col">Window</th><th scope="col">Date</th><th scope="col">Sets (weight × reps)</th></tr></thead>
+              <tbody><tr><td>Before</td><td><time>Dec 9, 2026</time></td><td class="sets-cell">27.5×12 · 27.5×12 · 27.5×11</td></tr><tr><td>Before</td><td><time>Dec 11, 2026</time></td><td class="sets-cell">27.5×12 · 27.5×12 · 27.5×12</td></tr><tr><td>Before</td><td><time>Dec 14, 2026</time></td><td class="sets-cell">27.5×12 · 27.5×12 · 27.5×11</td></tr><tr><td>Before</td><td><time>Dec 16, 2026</time></td><td class="sets-cell">27.5×12 · 27.5×12 · 27.5×12</td></tr><tr><td>Before</td><td><time>Dec 18, 2026</time></td><td class="sets-cell">27.5×12 · 27.5×12 · 27.5×11</td></tr><tr><td>Before</td><td><time>Dec 21, 2026</time></td><td class="sets-cell">27.5×12 · 27.5×12 · 27.5×12</td></tr><tr><td>After</td><td><time>Dec 23, 2026</time></td><td class="sets-cell">27.5×15 · 27.5×14 · 27.5×13</td></tr><tr><td>After</td><td><time>Dec 25, 2026</time></td><td class="sets-cell">27.5×15 · 27.5×15 · 27.5×14</td></tr></tbody>
+            </table></div>
+          </details>
+        </article>
+    
+    <section class="control-box">
+      <h4>Control group</h4>
+      <p class="control-counts">Candidates 1 · in control median 0 · descriptive only 1 · excluded 0</p>
+      <div class="table-scroll"><table class="control-table"><caption>Control lifts · eligible e1RM sessions before / after</caption><thead><tr><th scope="col">Exercise</th><th scope="col">Eligible e1RM sessions<br><span class="win">before / after</span></th><th scope="col">Change</th><th scope="col">Status</th></tr></thead><tbody><tr data-control="descriptive"><th scope="row">Bench Press (Barbell)</th><td>6 / 2</td><td class="up">+1.3%</td><td>descriptive only · n=6 vs n=2 (fewer than 3 eligible e1RM sessions on the after side)</td></tr></tbody></table></div>
+      <p>No control lift has at least 3 eligible e1RM sessions on each side, so there is no control median or flag. Descriptive only: Bench Press (Barbell) +1.3% (n=6 vs n=2 eligible e1RM sessions).</p>
+    </section>
+    <section class="caveats-box">
+      <h4>What this can't tell you</h4>
+      <ul><li>Small sample: 6 routine sessions before vs 2 after. Each window holds at most 6 sessions; each exercise card lists its own eligible e1RM session counts.</li><li>This snapshot contains 7 changes. A difference after it cannot be attributed to a single edit on its own.</li><li>RPE was recorded on fewer than 3 sets in at least one window, so no RPE median is reported.</li><li>6 working sets above 12 reps were left out of the estimated 1RM.</li><li>Hevy&#x27;s API does not include sleep, nutrition, stress or heart rate, so none of those are adjusted for.</li><li>The after window covers only 4 days, so sessions per week is a rough extrapolation.</li><li>Loads and reps are self-selected, and sessions are not a controlled trial.</li><li>Medians summarise the sessions; they are not a significance test, and with a sample this small noise can move them.</li><li>This card describes what was logged before and after the change. It does not show that the edit is what produced the difference.</li></ul>
+    </section>
+    <div class="diff-actions">
+      <button type="button" class="btn" data-goto-view="methods">How we calculated this</button>
+      <button type="button" class="btn" data-goto-view="diff" data-boundary="snap-3">← Back to diff</button>
+      <button type="button" class="btn" data-goto-view="timeline">Back to timeline</button>
+    </div>
+    </div></div>
+        </div>
+        <div class="routine-panel" id="rpanel-pull-a" role="tabpanel" aria-labelledby="rtab-pull-a" data-routine-panel="pl-pull-a" hidden>
+          <div data-view-panel="timeline" id="pull-a-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+    <div class="panel-head">
+      <div>
+        <h2 class="routine-name">Pull A</h2>
+        <p class="routine-sub">Upper Body · 1 snapshot · 24 routine sessions · last session Dec 24, 2026 · as of Dec 27, 2026 · 12:00 UTC</p>
+      </div>
+      <p class="match-note">The latest logged session has the same tracked structural signature as the current snapshot. Workout history does not verify every routine target, note, or setting.</p>
+    </div>
+    <ol class="timeline" aria-label="Routine versions">
+    <li class="tl-item snapshot" data-entry="snap-1">
+      <span class="tl-dot" aria-hidden="true"></span>
+      <div class="tl-card">
+        <div class="tl-head">
+          <span class="tl-version">v1</span>
+          <span class="tl-date">Oct 12, 2026</span>
+          <span class="source-badge solid">Snapshot</span><span class="chip current">Current</span>
+        </div>
+        <p class="tl-title">Pull A</p>
+        <p class="tl-headline">First snapshot captured: 4 exercises · 12 sets</p>
+        
+        <div class="chips"><span class="chip hash-chip" title="0021defcb22290ca963ac476d398c9228f791098e2a53ee1022caffd3adc8fcd">SHA-256 <code>0021defc…</code></span><span class="chip">4 exercises · 12 sets</span></div>
+        <div class="tl-actions"></div>
+      </div>
+    </li></ol>
+    
+    <section class="progression-lane" aria-labelledby="pull-a-prog-h">
+      <h3 id="pull-a-prog-h">Progression <span class="count">6</span></h3>
+      <p class="lane-note">Higher weight or reps with the same session structure are progression, not a program change.
+      Showing the latest 6 of 6.</p>
+      <ul class="prog-list"><li><time>Dec 8, 2026</time> <span>Hammer Curl (Dumbbell): 16 kg × 12 → 17 kg × 12 (estimated 1RM 22.4 → 23.8 kg)</span> <span class="delta up">+6.3%</span></li><li><time>Dec 8, 2026</time> <span>Barbell Row: 65 kg × 10 → 67.5 kg × 10 (estimated 1RM 86.7 → 90 kg)</span> <span class="delta up">+3.8%</span></li><li><time>Nov 17, 2026</time> <span>Hammer Curl (Dumbbell): 15 kg × 12 → 16 kg × 12 (estimated 1RM 21 → 22.4 kg)</span> <span class="delta up">+6.7%</span></li><li><time>Nov 17, 2026</time> <span>Barbell Row: 62.5 kg × 10 → 65 kg × 10 (estimated 1RM 83.3 → 86.7 kg)</span> <span class="delta up">+4.1%</span></li><li><time>Oct 27, 2026</time> <span>Hammer Curl (Dumbbell): 14 kg × 12 → 15 kg × 12 (estimated 1RM 19.6 → 21 kg)</span> <span class="delta up">+7.1%</span></li><li><time>Oct 27, 2026</time> <span>Barbell Row: 60 kg × 10 → 62.5 kg × 10 (estimated 1RM 80 → 83.3 kg)</span> <span class="delta up">+4.1%</span></li></ul>
+    </section>
+    </div>
+          <div data-view-panel="diff" id="pull-a-diff" role="tabpanel" aria-labelledby="tab-diff" hidden><div class="boundary-block" data-diff-for="none"><div class="empty-state"><h3>No snapshot changes yet</h3><p>This routine has one snapshot (v1). In the connected app, edit the routine in Hevy and run Re-sync. Program Ledger will record the differences between the routine snapshots it observes. Workout history can help reconstruct some structural changes, but it cannot recover every edit or intermediate version.</p><p>Until then the timeline shows structure reconstructed from your workouts and the progression lane (higher weights or reps with the same structure).</p></div></div>
+            <p class="lane-note">JSON download includes the canonical snapshot JSON so the SHA-256 can be recomputed elsewhere.</p>
+          </div>
+          <div data-view-panel="evidence" id="pull-a-evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden><div class="boundary-block" data-evidence-for="none"><div class="empty-state"><h3>No change to score yet</h3><p>Evidence cards appear after the second snapshot of a routine. This routine has one snapshot so far.</p></div></div></div>
+        </div>
+        <div class="routine-panel" id="rpanel-legs-a" role="tabpanel" aria-labelledby="rtab-legs-a" data-routine-panel="pl-legs-a" hidden>
+          <div data-view-panel="timeline" id="legs-a-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+    <div class="panel-head">
+      <div>
+        <h2 class="routine-name">Legs A</h2>
+        <p class="routine-sub">Upper Body · 1 snapshot · 12 routine sessions · last session Dec 26, 2026 · as of Dec 27, 2026 · 12:00 UTC</p>
+      </div>
+      <p class="match-note">The latest logged session has the same tracked structural signature as the current snapshot. Workout history does not verify every routine target, note, or setting.</p>
+    </div>
+    <ol class="timeline" aria-label="Routine versions">
+    <li class="tl-item snapshot" data-entry="snap-1">
+      <span class="tl-dot" aria-hidden="true"></span>
+      <div class="tl-card">
+        <div class="tl-head">
+          <span class="tl-version">v1</span>
+          <span class="tl-date">Oct 12, 2026</span>
+          <span class="source-badge solid">Snapshot</span><span class="chip current">Current</span>
+        </div>
+        <p class="tl-title">Legs A</p>
+        <p class="tl-headline">First snapshot captured: 4 exercises · 12 sets</p>
+        
+        <div class="chips"><span class="chip hash-chip" title="a2bae3262f2240b2a196eb74b95e2393ccca34852eeb903cf27792403b7122f8">SHA-256 <code>a2bae326…</code></span><span class="chip">4 exercises · 12 sets</span></div>
+        <div class="tl-actions"></div>
+      </div>
+    </li></ol>
+    
+    <section class="progression-lane" aria-labelledby="legs-a-prog-h">
+      <h3 id="legs-a-prog-h">Progression <span class="count">9</span></h3>
+      <p class="lane-note">Higher weight or reps with the same session structure are progression, not a program change.
+      Showing the latest 6 of 9.</p>
+      <ul class="prog-list"><li><time>Dec 12, 2026</time> <span>Leg Press: 130 kg × 12 → 135 kg × 12 (estimated 1RM 182 → 189 kg)</span> <span class="delta up">+3.8%</span></li><li><time>Dec 12, 2026</time> <span>Romanian Deadlift (Barbell): 85 kg × 10 → 87.5 kg × 10 (estimated 1RM 113.3 → 116.7 kg)</span> <span class="delta up">+3%</span></li><li><time>Dec 12, 2026</time> <span>Squat (Barbell): 105 kg × 8 → 107.5 kg × 8 (estimated 1RM 133 → 136.2 kg)</span> <span class="delta up">+2.4%</span></li><li><time>Nov 21, 2026</time> <span>Leg Press: 125 kg × 12 → 130 kg × 12 (estimated 1RM 175 → 182 kg)</span> <span class="delta up">+4%</span></li><li><time>Nov 21, 2026</time> <span>Romanian Deadlift (Barbell): 82.5 kg × 10 → 85 kg × 10 (estimated 1RM 110 → 113.3 kg)</span> <span class="delta up">+3%</span></li><li><time>Nov 21, 2026</time> <span>Squat (Barbell): 102.5 kg × 8 → 105 kg × 8 (estimated 1RM 129.8 → 133 kg)</span> <span class="delta up">+2.5%</span></li></ul>
+    </section>
+    </div>
+          <div data-view-panel="diff" id="legs-a-diff" role="tabpanel" aria-labelledby="tab-diff" hidden><div class="boundary-block" data-diff-for="none"><div class="empty-state"><h3>No snapshot changes yet</h3><p>This routine has one snapshot (v1). In the connected app, edit the routine in Hevy and run Re-sync. Program Ledger will record the differences between the routine snapshots it observes. Workout history can help reconstruct some structural changes, but it cannot recover every edit or intermediate version.</p><p>Until then the timeline shows structure reconstructed from your workouts and the progression lane (higher weights or reps with the same structure).</p></div></div>
+            <p class="lane-note">JSON download includes the canonical snapshot JSON so the SHA-256 can be recomputed elsewhere.</p>
+          </div>
+          <div data-view-panel="evidence" id="legs-a-evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden><div class="boundary-block" data-evidence-for="none"><div class="empty-state"><h3>No change to score yet</h3><p>Evidence cards appear after the second snapshot of a routine. This routine has one snapshot so far.</p></div></div></div>
+        </div></div>
+  <div id="view-methods" role="tabpanel" aria-labelledby="tab-methods" hidden>
+    <div class="panel-head">
+      <div>
+        <p class="kicker">Open methods</p>
+        <h2 class="routine-name">How Program Ledger decides what changed and what it can say</h2>
+      </div>
+    </div>
+    <div class="methods-grid">
+      <section>
+        <h3>Snapshot identity</h3>
+        <ul>
+          <li>Program Ledger normalises the routine fields it tracks into a schema-aligned canonical representation based on the Hevy Public API Routine schema. Fields excluded as volatile, unsupported, or outside the ledger's scope are not part of snapshot identity.</li>
+          <li>Object keys are sorted by code point; array order (exercise order, set order) is kept. Missing fields and null are the same. Strings are NFC-normalised and trimmed.</li>
+          <li>Numbers are finite and rounded to 0.001. NaN or Infinity fails the snapshot instead of hashing a wrong value.</li>
+          <li>The version id is the SHA-256 of the canonical JSON (64 lowercase hex characters). A routine gets a new snapshot only when its hash is new, so re-syncing unchanged data adds nothing.</li>
+          <li>Snapshot identity keeps the raw superset_id number from the API payload. Re-numbering a superset without changing its members (for example 0 → 42) therefore produces a new snapshot hash. The diff compares superset group membership only, so that snapshot shows zero changes. The timeline and diff view label that snapshot “Snapshot payload changed; no structural diff” so an empty diff is not read as a routine change. Snapshot identity and diff answer different questions: the hash records the routine field values observed at sync time, and the diff reports what changed in the routine's meaning.</li>
+          <li>Scope: Program Ledger preserves every distinct routine version it observes at sync time. Edits between two syncs (including edits reverted before the next sync) and edits outside the workout-visible structure (rep ranges, rest, notes) are not recovered from workouts.</li>
+        </ul>
+        <div class="table-scroll">
+        <table class="field-scope">
+          <caption>Fields in and out of snapshot identity</caption>
+          <thead><tr><th scope="col">Included</th><th scope="col">Excluded</th></tr></thead>
+          <tbody><tr>
+            <td>id, title, folder_id; exercises: index, title, exercise_template_id, superset_id, rest_seconds, pinned_notes[].content; sets: index, type, weight_kg, reps, rep_range (start, end), distance_meters, duration_seconds, custom_metric</td>
+            <td>updated_at, created_at, pinned_notes[].id, pinned_notes[].created_at (Hevy recreates note ids on every update); the deprecated merged notes string (used only when pinned_notes is absent or empty); workout media; any routine field the ledger does not track</td>
+          </tr></tbody>
+        </table>
+        </div>
+      </section>
+      <section>
+        <h3>Diff rules</h3>
+        <ul>
+          <li>Exercises are matched by key: exercise_template_id plus an occurrence number for repeated templates. A key present in both versions is the same exercise, so additions, removals and re-orderings are reported apart from target edits.</li>
+          <li>Re-ordering is reported for the smallest set of exercises that moved (outside a longest increasing subsequence of matched positions).</li>
+          <li>Supersets are compared by group membership, never by the superset_id number. A superset whose ID number was re-issued but whose members are unchanged is an empty diff even though the snapshot hash changes: the hash keeps the raw superset_id value (see Snapshot identity). The timeline marks it “Snapshot payload changed; no structural diff”.</li>
+          <li>Each change carries its exercise_template_id and occurrence ordinal. Affected exercises, evidence series, workout exercises and control-group candidates are matched by that same (exercise_template_id, occurrence) key, so two occurrences of one template stay two separate lifts. The second occurrence is shown with an “(occurrence 2)” label in its change rows and evidence card.</li>
+          <li>When a target change applies to every set in the same way, the sets are merged into one row: “weight target 80 kg → 82.5 kg (sets 1–3)”.</li>
+          <li>Only routine targets are diffed. Weights and reps performed in workouts never create a program change; they are shown as progression in the timeline.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Reconstruction from workouts</h3>
+        <ul>
+          <li>Workouts started from a routine carry routine_id. Their session signature is the ordered list of exercises with set count, set types and superset grouping; loads and reps are excluded.</li>
+          <li>A new signature is accepted as a version only if it persists for a second session or is the latest session.</li>
+          <li>Reconstructed versions show structure only. Rep ranges, rest targets and notes exist only from the first snapshot onward.</li>
+          <li>A reconstructed boundary within 7 days of a snapshot with the same signature is dropped; the snapshot records it exactly.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>“Did it work?” metrics</h3>
+        <ul>
+          <li><strong>Estimated 1RM</strong>: Epley, weight_kg × (1 + reps / 30), on the best eligible working set of a session.</li>
+          <li><strong>Eligible sets</strong>: Type normal or failure, weight above 0, 1 to 12 reps. Warm-up sets and drop sets are excluded from the estimated 1RM.</li>
+          <li><strong>Working sets</strong>: Sets of type normal or failure. Drop sets are counted in volume load only. Warm-up sets are excluded from all metrics.</li>
+          <li><strong>Volume load</strong>: Sum of weight_kg × reps over working sets and drop sets. Sets without a weight are left out and counted in the caveats.</li>
+          <li><strong>Windows</strong>: Before: up to the 6 most recent routine sessions in the 28 days before the change. After: the first 6 routine sessions in the 28 days after it, up to the as-of date.</li>
+          <li><strong>Median</strong>: Odd count: the middle value. Even count: the mean of the two middle values.</li>
+          <li><strong>Rounding</strong>: Per-session estimated 1RM and volume load are rounded half-up to 0.1; window medians are rounded half-up to 0.1. Percent change = (after − before) ÷ before × 100, computed on the rounded medians and rounded half-up to 0.1. The verdict, the control-group median and the control-group flag all use those rounded figures.</li>
+          <li><strong>Adherence</strong>: Routine-linked workouts in the 28-day window divided by the weeks covered. Coverage is clipped to the first logged routine workout and to the as-of date.</li>
+          <li><strong>Minimum sample</strong>: Counted per exercise: an eligible e1RM session is a routine session in the window where that exercise was logged and had at least one eligible working set (type normal or failure, weight above 0, 1 to 12 reps). The routine session count alone never qualifies a lift.</li>
+          <li><strong>Sample counts shown on each card</strong>: Each exercise card reports three counts per side: routine sessions in the window sample, exercise sessions (sessions that logged that exercise), and eligible e1RM sessions (sessions with at least one eligible working set).</li>
+          <li><strong>Repeated exercise templates</strong>: Routine exercises, affected exercises, evidence series, workout exercises and control-group candidates are all matched by (exercise_template_id, occurrence ordinal). When a routine lists the same template twice, each occurrence is scored and controlled separately; the second occurrence is labelled (occurrence 2).</li>
+          <li><strong>Control group</strong>: Exercises in the same routine that were trained on both sides of the change, that the change did not touch, and that have eligible weighted sets on each side. A lift is identified by (exercise_template_id, occurrence ordinal), so an untouched first occurrence of a repeated template stays a control candidate when a later occurrence is changed. A control lift enters the control median and flag only with at least 3 eligible e1RM sessions on each side; a lift with fewer is shown as descriptive only (n=X vs n=Y) and left out of the median and flag. Flagged when the overall verdict is improved or regressed and an eligible unchanged lift moves in the same direction as the primary affected lift (the measured lift with the largest absolute change) by at least max(2.0%, 50% of that lift&#x27;s percent change). A flagged control lift means the change is not isolated evidence.</li>
+          <li><strong>Threshold for a verdict</strong>: 2% on the median estimated 1RM, with at least 3 eligible e1RM sessions for that exercise and 2 working sets on each side.</li>
+          <li><strong>Overall verdict</strong>: Across the affected lifts: too_early if no affected lift has enough data; mixed if at least one measured lift is improved and at least one other measured lift is regressed; otherwise improved or regressed if any measured lift is improved or regressed; otherwise flat (No clear change).</li>
+        </ul>
+        <h4>Verdicts</h4>
+        <ul><li><strong>too_early</strong>: Checked first for each affected lift: fewer than 3 eligible e1RM sessions for that exercise, or fewer than 2 working sets for that exercise, on one side; or no eligible weighted working sets for an estimated 1RM.</li><li><strong>improved</strong>: Median estimated 1RM change ≥ +2.0% (evaluated after too_early is ruled out).</li><li><strong>regressed</strong>: Median estimated 1RM change ≤ −2.0% (evaluated after too_early is ruled out).</li><li><strong>flat (No clear change)</strong>: Median estimated 1RM change &gt; −2.0% and &lt; +2.0% (evaluated after too_early is ruled out).</li><li><strong>mixed</strong>: Overall verdict only: at least one measured affected lift is improved and at least one other measured affected lift is regressed.</li></ul>
+      </section>
+      <section>
+        <h3>What we will not say</h3>
+        <ul>
+          <li>No causal wording. A card says a lift “is up” or “improved” between two windows and calls it “consistent with” the change at most; it never says the edit is what did it.</li>
+          <li>Every card lists what the data cannot show: sample size, other changes in the same snapshot, missing sleep, nutrition, stress or heart-rate data (Hevy's API does not provide them), self-selected loads and the lack of a controlled trial.</li>
+          <li>When the data is thin the card says “Too early” with the numbers that are missing, instead of a verdict.</li>
+          <li>If eligible unchanged lifts (at least 3 eligible e1RM sessions on each side) in the same routine moved in the same direction as the primary lift by at least max(2.0%, 50% of its change), the card flags them and says the change is not isolated evidence.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Data, privacy and API use</h3>
+        <ul>
+          <li>Read-only scopes only: <code>read-routine</code>, <code>read-workout</code>, <code>read-exercise</code>, <code>read-profile</code>. Program Ledger never writes to Hevy.</li>
+          <li>No AI model or LLM is used; no body measurements, sleep, nutrition or media URLs are stored.</li>
+          <li>Refresh tokens are single-use and rotate; the new refresh token is stored before the new access token is used, and concurrent refreshes share one request.</li>
+          <li>Hevy returns 429 with an empty body and no Retry-After header. The client backs off 30 s, 60 s, 120 s and then pauses syncing with a retry time on screen.</li>
+          <li>Each user sees only their own data; nothing is aggregated across users, sold or shared.</li>
+          <li>Delete my data removes snapshots and tokens for the connected account; disconnecting in Hevy's “Apps and AI plugins” ends access immediately.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Reproduce this page</h3>
+        <ul>
+          <li>Offline pipeline: <code>python3 -m program_ledger.cli demo</code> rebuilds this report from <code>fixtures/sample_12week.json</code>.</li>
+          <li>Determinism check: <code>python3 -m program_ledger.cli replay</code> prints a digest of every timeline, diff and evidence card; two runs match.</li>
+          <li>Hash check in this page: press <em>Verify</em> on a diff; the canonical JSON is hashed with SHA-256 in your browser and compared with the stored snapshot hash. Verify checks that the exported canonical JSON matches its SHA-256 digest. It does not independently prove who captured the snapshot or when.</li>
+          <li>All numbers on this page come from the sample fixture. No Hevy account is connected.</li>
+        </ul>
+      </section>
+    </div>
+    </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p><strong>Program Ledger</strong> · an independent companion for Hevy. Not affiliated with or endorsed by Hevy.</p>
+    <p>Sample data only. The hosted app requests the four read-only scopes above, never writes to your Hevy account, and deletes your data when you ask.</p>
+    <p>Page digest <code>ee07442330f27b5c…</code> · generated offline from <code>fixtures/sample_12week.json</code>.</p>
+  </div>
+</footer>
+<script id="demo-data" type="application/json">{"digest":"ee07442330f27b5cec483531cc50330a8ebd62ab9a2e02e4c8aeaa28ef0cb942","folders":{"1":"Upper Body","2":"Hypertrophy Block"},"meta":{"as_of":"2026-12-27T12:00:00Z","label":"Sample data","note":"Synthetic training log for the demo. No real person's data.","start":"2026-10-05","title":"Sample 12-week training log","weeks":12},"method":{"adherence":"Routine-linked workouts in the 28-day window divided by the weeks covered. Coverage is clipped to the first logged routine workout and to the as-of date.","control":"Exercises in the same routine that were trained on both sides of the change, that the change did not touch, and that have eligible weighted sets on each side. A lift is identified by (exercise_template_id, occurrence ordinal), so an untouched first occurrence of a repeated template stays a control candidate when a later occurrence is changed. A control lift enters the control median and flag only with at least 3 eligible e1RM sessions on each side; a lift with fewer is shown as descriptive only (n=X vs n=Y) and left out of the median and flag. Flagged when the overall verdict is improved or regressed and an eligible unchanged lift moves in the same direction as the primary affected lift (the measured lift with the largest absolute change) by at least max(2.0%, 50% of that lift's percent change). A flagged control lift means the change is not isolated evidence.","e1rm_eligible_sets":"Type normal or failure, weight above 0, 1 to 12 reps. Warm-up sets and drop sets are excluded from the estimated 1RM.","e1rm_formula":"Epley, weight_kg × (1 + reps / 30), on the best eligible working set of a session.","exercise_key":"Routine exercises, affected exercises, evidence series, workout exercises and control-group candidates are all matched by (exercise_template_id, occurrence ordinal). When a routine lists the same template twice, each occurrence is scored and controlled separately; the second occurrence is labelled (occurrence 2).","max_sessions_per_window":6,"median_rule":"Odd count: the middle value. Even count: the mean of the two middle values.","min_sessions_per_side":3,"min_sessions_scope":"Counted per exercise: an eligible e1RM session is a routine session in the window where that exercise was logged and had at least one eligible working set (type normal or failure, weight above 0, 1 to 12 reps). The routine session count alone never qualifies a lift.","min_working_sets_per_side":2,"overall_verdict":"Across the affected lifts: too_early if no affected lift has enough data; mixed if at least one measured lift is improved and at least one other measured lift is regressed; otherwise improved or regressed if any measured lift is improved or regressed; otherwise flat (No clear change).","rounding":"Per-session estimated 1RM and volume load are rounded half-up to 0.1; window medians are rounded half-up to 0.1. Percent change = (after − before) ÷ before × 100, computed on the rounded medians and rounded half-up to 0.1. The verdict, the control-group median and the control-group flag all use those rounded figures.","sample_counts":"Each exercise card reports three counts per side: routine sessions in the window sample, exercise sessions (sessions that logged that exercise), and eligible e1RM sessions (sessions with at least one eligible working set).","threshold_pct":2.0,"verdicts":{"flat (No clear change)":"Median estimated 1RM change > −2.0% and < +2.0% (evaluated after too_early is ruled out).","improved":"Median estimated 1RM change ≥ +2.0% (evaluated after too_early is ruled out).","mixed":"Overall verdict only: at least one measured affected lift is improved and at least one other measured affected lift is regressed.","regressed":"Median estimated 1RM change ≤ −2.0% (evaluated after too_early is ruled out).","too_early":"Checked first for each affected lift: fewer than 3 eligible e1RM sessions for that exercise, or fewer than 2 working sets for that exercise, on one side; or no eligible weighted working sets for an estimated 1RM."},"volume_load":"Sum of weight_kg × reps over working sets and drop sets. Sets without a weight are left out and counted in the caveats.","window_days":28,"windows":"Before: up to the 6 most recent routine sessions in the 28 days before the change. After: the first 6 routine sessions in the 28 days after it, up to the as-of date.","working_sets":"Sets of type normal or failure. Drop sets are counted in volume load only. Warm-up sets are excluded from all metrics."},"routines":[{"folder_title":"Hypertrophy Block","id":"pl-push-a","snapshots":[{"canonical":"{\"exercises\":[{\"exercise_template_id\":\"05293BCA\",\"index\":0,\"pinned_notes\":[\"Elbows tucked\"],\"rest_seconds\":120,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":{\"end\":12,\"start\":8},\"reps\":null,\"type\":\"normal\",\"weight_kg\":80},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":{\"end\":12,\"start\":8},\"reps\":null,\"type\":\"normal\",\"weight_kg\":80},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":{\"end\":12,\"start\":8},\"reps\":null,\"type\":\"normal\",\"weight_kg\":80}],\"superset_id\":null,\"title\":\"Bench Press (Barbell)\"},{\"exercise_template_id\":\"3C9E2F41\",\"index\":1,\"pinned_notes\":[],\"rest_seconds\":90,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":45},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":45},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":45}],\"superset_id\":null,\"title\":\"Overhead Press (Barbell)\"},{\"exercise_template_id\":\"8D21A6C3\",\"index\":2,\"pinned_notes\":[],\"rest_seconds\":60,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":{\"end\":15,\"start\":12},\"reps\":12,\"type\":\"normal\",\"weight_kg\":20},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":{\"end\":15,\"start\":12},\"reps\":12,\"type\":\"normal\",\"weight_kg\":20},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":{\"end\":15,\"start\":12},\"reps\":12,\"type\":\"normal\",\"weight_kg\":20}],\"superset_id\":null,\"title\":\"Cable Fly (Cable)\"},{\"exercise_template_id\":\"5E7B90D2\",\"index\":3,\"pinned_notes\":[],\"rest_seconds\":60,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":25},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":25},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":25}],\"superset_id\":null,\"title\":\"Triceps Pushdown\"}],\"folder_id\":1,\"id\":\"pl-push-a\",\"title\":\"Push A\",\"type\":\"routine\",\"v\":1}","captured_at":"2026-10-12T06:00:00Z","hash":"e2df25bb58b170213cba92b10a9368f8b0b3791d2d72125c466dfbfd3aba86fb","version":1},{"canonical":"{\"exercises\":[{\"exercise_template_id\":\"05293BCA\",\"index\":0,\"pinned_notes\":[\"Elbows tucked\",\"Pause on the chest\"],\"rest_seconds\":90,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":82.5},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":82.5},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":82.5},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":3,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":82.5}],\"superset_id\":null,\"title\":\"Bench Press (Barbell)\"},{\"exercise_template_id\":\"3C9E2F41\",\"index\":1,\"pinned_notes\":[],\"rest_seconds\":90,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":45},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":45},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":45}],\"superset_id\":null,\"title\":\"Overhead Press (Barbell)\"},{\"exercise_template_id\":\"8D21A6C3\",\"index\":2,\"pinned_notes\":[],\"rest_seconds\":60,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":{\"end\":15,\"start\":12},\"reps\":12,\"type\":\"normal\",\"weight_kg\":20},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":{\"end\":15,\"start\":12},\"reps\":12,\"type\":\"normal\",\"weight_kg\":20},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":{\"end\":15,\"start\":12},\"reps\":12,\"type\":\"normal\",\"weight_kg\":20}],\"superset_id\":null,\"title\":\"Cable Fly (Cable)\"},{\"exercise_template_id\":\"5E7B90D2\",\"index\":3,\"pinned_notes\":[],\"rest_seconds\":60,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":25},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":25},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":25}],\"superset_id\":null,\"title\":\"Triceps Pushdown\"}],\"folder_id\":1,\"id\":\"pl-push-a\",\"title\":\"Push A\",\"type\":\"routine\",\"v\":1}","captured_at":"2026-10-26T06:00:00Z","hash":"2ee3f40de6f5d027e1c30dea2844bb36cf75a74b35e001e86ba2f6d7ec4c6821","version":2},{"canonical":"{\"exercises\":[{\"exercise_template_id\":\"05293BCA\",\"index\":0,\"pinned_notes\":[\"Elbows tucked\",\"Pause on the chest\"],\"rest_seconds\":90,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":82.5},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":82.5},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":82.5},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":3,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":82.5}],\"superset_id\":null,\"title\":\"Bench Press (Barbell)\"},{\"exercise_template_id\":\"0F4A7B19\",\"index\":1,\"pinned_notes\":[],\"rest_seconds\":90,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":{\"end\":12,\"start\":8},\"reps\":null,\"type\":\"normal\",\"weight_kg\":30},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":{\"end\":12,\"start\":8},\"reps\":null,\"type\":\"normal\",\"weight_kg\":30},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":{\"end\":12,\"start\":8},\"reps\":null,\"type\":\"normal\",\"weight_kg\":30}],\"superset_id\":null,\"title\":\"Incline Dumbbell Press\"},{\"exercise_template_id\":\"3C9E2F41\",\"index\":2,\"pinned_notes\":[],\"rest_seconds\":90,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":45},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":45},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":45}],\"superset_id\":0,\"title\":\"Overhead Press (Barbell)\"},{\"exercise_template_id\":\"5E7B90D2\",\"index\":3,\"pinned_notes\":[],\"rest_seconds\":60,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":15,\"type\":\"normal\",\"weight_kg\":25},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":15,\"type\":\"normal\",\"weight_kg\":25},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":15,\"type\":\"normal\",\"weight_kg\":25}],\"superset_id\":0,\"title\":\"Triceps Pushdown\"}],\"folder_id\":2,\"id\":\"pl-push-a\",\"title\":\"Push A · Hypertrophy Block\",\"type\":\"routine\",\"v\":1}","captured_at":"2026-12-23T06:00:00Z","hash":"9dfcd324d54eb1702affce6b1fb87595e46b1300a93277bb189120ee0b3afc1f","version":3}],"timeline":{"as_of":"2026-12-27T12:00:00Z","covered_reconstructed":[{"at":"2026-10-12T09:00:00Z","by_snapshot":1,"kind":"boundary"},{"at":"2026-10-26T09:00:00Z","by_snapshot":2,"kind":"boundary"},{"at":"2026-12-23T09:00:00Z","by_snapshot":3,"kind":"boundary"}],"current_matches_last_session":true,"entries":[{"at":"2026-10-05T09:00:00Z","change_items":[],"changes":[],"confidence":"high","evidence":null,"evidence_overall":null,"hash":"541439d1f7d5","hash_full":null,"hash_short":"541439d1f7d5","key":"rec-0","label":"Log start","payload_changed_no_structural_diff":false,"position":0,"session_count":3,"session_ids":["push-2026-10-05","push-2026-10-07","push-2026-10-09"],"source":"reconstructed","structure":[{"set_types":["normal","normal","normal"],"sets":3,"template_id":"05293BCA","title":"Bench Press (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"3C9E2F41","title":"Overhead Press (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"8D21A6C3","title":"Cable Fly (Cable)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"A1C4E7F9","title":"Dip (Bodyweight)"}],"summary":{"headline":"Structure seen in the first 3 logged sessions: Bench Press (Barbell) (3 sets) · Overhead Press (Barbell) (3 sets) · Cable Fly (Cable) (3 sets) · Dip (Bodyweight) (3 sets)","labels":[],"major":0,"minor":0,"total":0},"title":null,"version":null},{"at":"2026-10-12T06:00:00Z","captured_at":"2026-10-12T06:00:00Z","changes":[],"confidence":"exact","evidence":null,"evidence_overall":null,"exercise_count":4,"hash":"e2df25bb58b170213cba92b10a9368f8b0b3791d2d72125c466dfbfd3aba86fb","hash_full":"e2df25bb58b170213cba92b10a9368f8b0b3791d2d72125c466dfbfd3aba86fb","hash_short":"e2df25bb","hevy_updated_at":"2026-10-12T05:10:00Z","key":"snap-1","label":"v1","payload_changed_no_structural_diff":false,"position":1,"set_count":12,"source":"snapshot","structure":[{"set_types":["normal","normal","normal"],"sets":3,"template_id":"05293BCA","title":"Bench Press (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"3C9E2F41","title":"Overhead Press (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"8D21A6C3","title":"Cable Fly (Cable)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"5E7B90D2","title":"Triceps Pushdown"}],"summary":{"headline":"First snapshot captured: 4 exercises · 12 sets","labels":[],"major":0,"minor":0,"total":0},"title":"Push A","version":1},{"at":"2026-10-26T06:00:00Z","captured_at":"2026-10-26T06:00:00Z","changes":[{"after":90,"before":120,"exercise_occurrence":0,"exercise_template_id":"05293BCA","exercise_title":"Bench Press (Barbell)","id":"8a912e4a22ca","kind":"rest_changed","label":"Bench Press (Barbell): rest 120 s → 90 s","path":"exercises[0].rest_seconds","short":"rest 120 s → 90 s","significance":"minor"},{"after":"Pause on the chest","before":null,"exercise_occurrence":0,"exercise_template_id":"05293BCA","exercise_title":"Bench Press (Barbell)","id":"967959c12200","kind":"note_added","label":"Bench Press (Barbell): note added \"Pause on the chest\"","path":"exercises[0].pinned_notes[1]","short":"note added \"Pause on the chest\"","significance":"minor"},{"after":4,"before":3,"detail":"82.5 kg · 5–8 reps","exercise_occurrence":0,"exercise_template_id":"05293BCA","exercise_title":"Bench Press (Barbell)","id":"465689c42118","kind":"sets_added","label":"Bench Press (Barbell): 3 → 4 sets (+1)","path":"exercises[0].sets","short":"3 → 4 sets (+1)","significance":"major"},{"after":82.5,"before":80,"exercise_occurrence":0,"exercise_template_id":"05293BCA","exercise_title":"Bench Press (Barbell)","id":"9d4d0d27c5b7","kind":"weight_target_changed","label":"Bench Press (Barbell): weight target 80 kg → 82.5 kg (sets 1–3)","path":"exercises[0].sets[0..2].weight_kg","short":"weight target 80 kg → 82.5 kg (sets 1–3)","significance":"major"},{"after":{"end":8,"start":5},"before":{"end":12,"start":8},"exercise_occurrence":0,"exercise_template_id":"05293BCA","exercise_title":"Bench Press (Barbell)","id":"93367adfa168","kind":"rep_range_changed","label":"Bench Press (Barbell): rep target 8–12 → 5–8 (sets 1–3)","path":"exercises[0].sets[0..2].rep_range","short":"rep target 8–12 → 5–8 (sets 1–3)","significance":"major"}],"confidence":"exact","evidence":{"adherence":{"sessions_after":12,"sessions_before":9,"sessions_per_week_after":3.0,"sessions_per_week_before":3.0,"weeks_after":4.0,"weeks_before":2.98},"as_of":"2026-12-27T12:00:00Z","boundary_at":"2026-10-26T06:00:00Z","caveats":["Small sample: 6 routine sessions before vs 6 after. Each window holds at most 6 sessions; each exercise card lists its own eligible e1RM session counts.","This snapshot contains 5 changes. A difference after it cannot be attributed to a single edit on its own.","Hevy's API does not include sleep, nutrition, stress or heart rate, so none of those are adjusted for.","Loads and reps are self-selected, and sessions are not a controlled trial.","Medians summarise the sessions; they are not a significance test, and with a sample this small noise can move them.","This card describes what was logged before and after the change. It does not show that the edit is what produced the difference."],"change":{"count":5,"headline":"Bench Press (Barbell): 3 → 4 sets (+1), weight target 80 kg → 82.5 kg (sets 1–3), rep target 8–12 → 5–8 (sets 1–3)"},"control":{"candidates":[{"occurrence":0,"template_id":"3C9E2F41"},{"occurrence":0,"template_id":"5E7B90D2"},{"occurrence":0,"template_id":"8D21A6C3"}],"counts":{"candidates":3,"descriptive_only":0,"eligible":3,"excluded":0},"descriptive":[],"details":[{"delta_pct":0.0,"e1rm_after":60.0,"e1rm_before":60.0,"exercise_sessions":{"after":6,"before":6},"n_after":6,"n_before":6,"occurrence":0,"routine_sessions":{"after":6,"before":6},"template_id":"3C9E2F41","title":"Overhead Press (Barbell)"},{"delta_pct":0.0,"e1rm_after":35.0,"e1rm_before":35.0,"exercise_sessions":{"after":6,"before":6},"n_after":6,"n_before":6,"occurrence":0,"routine_sessions":{"after":6,"before":6},"template_id":"5E7B90D2","title":"Triceps Pushdown"},{"delta_pct":0.0,"e1rm_after":28.0,"e1rm_before":28.0,"exercise_sessions":{"after":6,"before":6},"n_after":6,"n_before":6,"occurrence":0,"routine_sessions":{"after":6,"before":6},"template_id":"8D21A6C3","title":"Cable Fly (Cable)"}],"median_delta_pct":0.0,"median_includes":"eligible control lifts only: at least 3 eligible e1RM sessions on each side","note":"3 unchanged lifts (Overhead Press (Barbell), Triceps Pushdown, Cable Fly (Cable)) moved a median of 0% over the same windows. Bench Press (Barbell) moved +4.2%.","similar_move_detected":false,"skipped":[],"template_ids":["3C9E2F41","5E7B90D2","8D21A6C3"],"titles":["Overhead Press (Barbell)","Triceps Pushdown","Cable Fly (Cable)"]},"evidence":[{"date":"2026-10-12T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×10","80×10","80×8"],"window":"before","workout_id":"push-2026-10-12"},{"date":"2026-10-14T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×10","80×10","80×9"],"window":"before","workout_id":"push-2026-10-14"},{"date":"2026-10-16T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×10","80×10","80×9"],"window":"before","workout_id":"push-2026-10-16"},{"date":"2026-10-19T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×11","80×10","80×10"],"window":"before","workout_id":"push-2026-10-19"},{"date":"2026-10-21T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×11","80×11","80×9"],"window":"before","workout_id":"push-2026-10-21"},{"date":"2026-10-23T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×11","80×11","80×10"],"window":"before","workout_id":"push-2026-10-23"},{"date":"2026-10-26T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["87.5×8","85×8","85×7","82.5×7"],"window":"after","workout_id":"push-2026-10-26"},{"date":"2026-10-28T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["87.5×8","87.5×7","85×7","82.5×6"],"window":"after","workout_id":"push-2026-10-28"},{"date":"2026-10-30T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["90×7","87.5×7","85×6","82.5×6"],"window":"after","workout_id":"push-2026-10-30"},{"date":"2026-11-02T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["90×8","87.5×7","85×7","85×6"],"window":"after","workout_id":"push-2026-11-02"},{"date":"2026-11-04T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["92.5×7","90×7","87.5×6","85×6"],"window":"after","workout_id":"push-2026-11-04"},{"date":"2026-11-06T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["92.5×7","90×7","90×6","87.5×6"],"window":"after","workout_id":"push-2026-11-06"}],"excluded_exercises":[],"exercises":[{"change_kinds":["rest_changed","sets_added","weight_target_changed","rep_range_changed"],"e1rm":{"after":112.5,"before":108.0,"delta_pct":4.2,"n_after":6,"n_before":6},"eligible_e1rm_sessions":{"after":6,"before":6},"evidence_rows":[{"date":"2026-10-12T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×10","80×10","80×8"],"window":"before","workout_id":"push-2026-10-12"},{"date":"2026-10-14T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×10","80×10","80×9"],"window":"before","workout_id":"push-2026-10-14"},{"date":"2026-10-16T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×10","80×10","80×9"],"window":"before","workout_id":"push-2026-10-16"},{"date":"2026-10-19T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×11","80×10","80×10"],"window":"before","workout_id":"push-2026-10-19"},{"date":"2026-10-21T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×11","80×11","80×9"],"window":"before","workout_id":"push-2026-10-21"},{"date":"2026-10-23T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["80×11","80×11","80×10"],"window":"before","workout_id":"push-2026-10-23"},{"date":"2026-10-26T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["87.5×8","85×8","85×7","82.5×7"],"window":"after","workout_id":"push-2026-10-26"},{"date":"2026-10-28T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["87.5×8","87.5×7","85×7","82.5×6"],"window":"after","workout_id":"push-2026-10-28"},{"date":"2026-10-30T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["90×7","87.5×7","85×6","82.5×6"],"window":"after","workout_id":"push-2026-10-30"},{"date":"2026-11-02T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["90×8","87.5×7","85×7","85×6"],"window":"after","workout_id":"push-2026-11-02"},{"date":"2026-11-04T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["92.5×7","90×7","87.5×6","85×6"],"window":"after","workout_id":"push-2026-11-04"},{"date":"2026-11-06T09:00:00Z","exercise_title":"Bench Press (Barbell)","sets_text":["92.5×7","90×7","90×6","87.5×6"],"window":"after","workout_id":"push-2026-11-06"}],"excluded":{"bodyweight_sets":0,"drop_sets":0,"reps_over_12":0,"warmup_sets":0},"exercise_sessions":{"after":6,"before":6},"occurrence":0,"reason":null,"routine_sessions":{"after":6,"before":6},"rpe":{"after":8.5,"before":8.5,"n_after":24,"n_before":18},"series":[{"date":"2026-10-12T09:00:00Z","e1rm":106.7,"volume":2240.0,"window":"before","working_sets":3,"workout_id":"push-2026-10-12"},{"date":"2026-10-14T09:00:00Z","e1rm":106.7,"volume":2320.0,"window":"before","working_sets":3,"workout_id":"push-2026-10-14"},{"date":"2026-10-16T09:00:00Z","e1rm":106.7,"volume":2320.0,"window":"before","working_sets":3,"workout_id":"push-2026-10-16"},{"date":"2026-10-19T09:00:00Z","e1rm":109.3,"volume":2480.0,"window":"before","working_sets":3,"workout_id":"push-2026-10-19"},{"date":"2026-10-21T09:00:00Z","e1rm":109.3,"volume":2480.0,"window":"before","working_sets":3,"workout_id":"push-2026-10-21"},{"date":"2026-10-23T09:00:00Z","e1rm":109.3,"volume":2560.0,"window":"before","working_sets":3,"workout_id":"push-2026-10-23"},{"date":"2026-10-26T09:00:00Z","e1rm":110.8,"volume":2552.5,"window":"after","working_sets":4,"workout_id":"push-2026-10-26"},{"date":"2026-10-28T09:00:00Z","e1rm":110.8,"volume":2402.5,"window":"after","working_sets":4,"workout_id":"push-2026-10-28"},{"date":"2026-10-30T09:00:00Z","e1rm":111.0,"volume":2247.5,"window":"after","working_sets":4,"workout_id":"push-2026-10-30"},{"date":"2026-11-02T09:00:00Z","e1rm":114.0,"volume":2437.5,"window":"after","working_sets":4,"workout_id":"push-2026-11-02"},{"date":"2026-11-04T09:00:00Z","e1rm":114.1,"volume":2312.5,"window":"after","working_sets":4,"workout_id":"push-2026-11-04"},{"date":"2026-11-06T09:00:00Z","e1rm":114.1,"volume":2342.5,"window":"after","working_sets":4,"workout_id":"push-2026-11-06"}],"sets":{"after":4.0,"before":3.0},"status":"ok","template_id":"05293BCA","title":"Bench Press (Barbell)","verdict":"improved","verdict_label":"Improved","volume":{"after":2372.5,"before":2400.0,"delta_pct":-1.1},"working_sets":{"after":24,"before":18}}],"input_hash":"1515049a3f8052ba66ef9d9ab8210e4e04d2b00309fe116b05b635e86bf9a429","method":{"adherence":"Routine-linked workouts in the 28-day window divided by the weeks covered. Coverage is clipped to the first logged routine workout and to the as-of date.","control":"Exercises in the same routine that were trained on both sides of the change, that the change did not touch, and that have eligible weighted sets on each side. A lift is identified by (exercise_template_id, occurrence ordinal), so an untouched first occurrence of a repeated template stays a control candidate when a later occurrence is changed. A control lift enters the control median and flag only with at least 3 eligible e1RM sessions on each side; a lift with fewer is shown as descriptive only (n=X vs n=Y) and left out of the median and flag. Flagged when the overall verdict is improved or regressed and an eligible unchanged lift moves in the same direction as the primary affected lift (the measured lift with the largest absolute change) by at least max(2.0%, 50% of that lift's percent change). A flagged control lift means the change is not isolated evidence.","e1rm_eligible_sets":"Type normal or failure, weight above 0, 1 to 12 reps. Warm-up sets and drop sets are excluded from the estimated 1RM.","e1rm_formula":"Epley, weight_kg × (1 + reps / 30), on the best eligible working set of a session.","exercise_key":"Routine exercises, affected exercises, evidence series, workout exercises and control-group candidates are all matched by (exercise_template_id, occurrence ordinal). When a routine lists the same template twice, each occurrence is scored and controlled separately; the second occurrence is labelled (occurrence 2).","max_sessions_per_window":6,"median_rule":"Odd count: the middle value. Even count: the mean of the two middle values.","min_sessions_per_side":3,"min_sessions_scope":"Counted per exercise: an eligible e1RM session is a routine session in the window where that exercise was logged and had at least one eligible working set (type normal or failure, weight above 0, 1 to 12 reps). The routine session count alone never qualifies a lift.","min_working_sets_per_side":2,"overall_verdict":"Across the affected lifts: too_early if no affected lift has enough data; mixed if at least one measured lift is improved and at least one other measured lift is regressed; otherwise improved or regressed if any measured lift is improved or regressed; otherwise flat (No clear change).","rounding":"Per-session estimated 1RM and volume load are rounded half-up to 0.1; window medians are rounded half-up to 0.1. Percent change = (after − before) ÷ before × 100, computed on the rounded medians and rounded half-up to 0.1. The verdict, the control-group median and the control-group flag all use those rounded figures.","sample_counts":"Each exercise card reports three counts per side: routine sessions in the window sample, exercise sessions (sessions that logged that exercise), and eligible e1RM sessions (sessions with at least one eligible working set).","threshold_pct":2.0,"verdicts":{"flat (No clear change)":"Median estimated 1RM change > −2.0% and < +2.0% (evaluated after too_early is ruled out).","improved":"Median estimated 1RM change ≥ +2.0% (evaluated after too_early is ruled out).","mixed":"Overall verdict only: at least one measured affected lift is improved and at least one other measured affected lift is regressed.","regressed":"Median estimated 1RM change ≤ −2.0% (evaluated after too_early is ruled out).","too_early":"Checked first for each affected lift: fewer than 3 eligible e1RM sessions for that exercise, or fewer than 2 working sets for that exercise, on one side; or no eligible weighted working sets for an estimated 1RM."},"volume_load":"Sum of weight_kg × reps over working sets and drop sets. Sets without a weight are left out and counted in the caveats.","window_days":28,"windows":"Before: up to the 6 most recent routine sessions in the 28 days before the change. After: the first 6 routine sessions in the 28 days after it, up to the as-of date.","working_sets":"Sets of type normal or failure. Drop sets are counted in volume load only. Warm-up sets are excluded from all metrics."},"overall":{"delta_pct":4.2,"headline":"Improved +4.2% estimated 1RM · Bench Press (Barbell)","label":"Improved","primary_template_id":"05293BCA","primary_title":"Bench Press (Barbell)","verdict":"improved"},"previous_capture_at":"2026-10-12T06:00:00Z","routine_id":"pl-push-a","routine_title":"Push A","schema":"evidence/1","windows":{"after":{"end":"2026-11-23T06:00:00Z","start":"2026-10-26T06:00:00Z"},"before":{"end":"2026-10-26T06:00:00Z","start":"2026-10-05T09:00:00Z"},"routine_sessions":{"after":6,"before":6},"sample_sessions":{"after":6,"before":6},"samples":{"after":{"end":"2026-11-06T09:00:00Z","start":"2026-10-26T09:00:00Z"},"before":{"end":"2026-10-23T09:00:00Z","start":"2026-10-12T09:00:00Z"}}}},"evidence_overall":{"delta_pct":4.2,"headline":"Improved +4.2% estimated 1RM · Bench Press (Barbell)","label":"Improved","primary_template_id":"05293BCA","primary_title":"Bench Press (Barbell)","verdict":"improved"},"exercise_count":4,"hash":"2ee3f40de6f5d027e1c30dea2844bb36cf75a74b35e001e86ba2f6d7ec4c6821","hash_full":"2ee3f40de6f5d027e1c30dea2844bb36cf75a74b35e001e86ba2f6d7ec4c6821","hash_short":"2ee3f40d","hevy_updated_at":"2026-10-26T05:40:00Z","key":"snap-2","label":"v2","payload_changed_no_structural_diff":false,"position":2,"set_count":13,"source":"snapshot","structure":[{"set_types":["normal","normal","normal","normal"],"sets":4,"template_id":"05293BCA","title":"Bench Press (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"3C9E2F41","title":"Overhead Press (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"8D21A6C3","title":"Cable Fly (Cable)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"5E7B90D2","title":"Triceps Pushdown"}],"summary":{"headline":"Bench Press (Barbell): 3 → 4 sets (+1), weight target 80 kg → 82.5 kg (sets 1–3), rep target 8–12 → 5–8 (sets 1–3)","labels":["Bench Press (Barbell): rest 120 s → 90 s","Bench Press (Barbell): note added \"Pause on the chest\"","Bench Press (Barbell): 3 → 4 sets (+1)","Bench Press (Barbell): weight target 80 kg → 82.5 kg (sets 1–3)","Bench Press (Barbell): rep target 8–12 → 5–8 (sets 1–3)"],"major":3,"minor":2,"sections":[{"count":5,"text":"3 → 4 sets (+1), weight target 80 kg → 82.5 kg (sets 1–3), rep target 8–12 → 5–8 (sets 1–3)","title":"Bench Press (Barbell)"}],"total":5},"title":"Push A","version":2},{"at":"2026-12-23T06:00:00Z","captured_at":"2026-12-23T06:00:00Z","changes":[{"after":"Push A · Hypertrophy Block","before":"Push A","exercise_occurrence":null,"exercise_template_id":null,"exercise_title":null,"id":"f16f1734c954","kind":"routine_renamed","label":"Routine renamed \"Push A\" → \"Push A · Hypertrophy Block\"","path":"title","short":"Routine renamed \"Push A\" → \"Push A · Hypertrophy Block\"","significance":"minor"},{"after":2,"before":1,"exercise_occurrence":null,"exercise_template_id":null,"exercise_title":null,"id":"affc93eb9524","kind":"folder_moved","label":"Folder \"Upper Body\" → \"Hypertrophy Block\"","path":"folder_id","short":"Folder \"Upper Body\" → \"Hypertrophy Block\"","significance":"minor"},{"after":{"exercise_template_id":"0F4A7B19","sets":3},"before":null,"detail":"30 kg · 8–12 reps; 30 kg · 8–12 reps; 30 kg · 8–12 reps","exercise_occurrence":0,"exercise_template_id":"0F4A7B19","exercise_title":"Incline Dumbbell Press","id":"cdf88dee65b9","kind":"exercise_added","label":"Incline Dumbbell Press: added (3 sets)","path":"exercises[1]","short":"added (3 sets)","significance":"major"},{"after":["Overhead Press (Barbell)","Triceps Pushdown"],"before":[],"exercise_occurrence":0,"exercise_template_id":"3C9E2F41","exercise_title":"Overhead Press (Barbell)","id":"bac76748f888","kind":"superset_changed","label":"Overhead Press (Barbell): superset formed with Triceps Pushdown","path":"exercises[2].superset_id","short":"superset formed with Triceps Pushdown","significance":"major"},{"after":["Overhead Press (Barbell)","Triceps Pushdown"],"before":[],"exercise_occurrence":0,"exercise_template_id":"5E7B90D2","exercise_title":"Triceps Pushdown","id":"fce46a3b9b9f","kind":"superset_changed","label":"Triceps Pushdown: superset formed with Overhead Press (Barbell)","path":"exercises[3].superset_id","short":"superset formed with Overhead Press (Barbell)","significance":"major"},{"after":15,"before":12,"exercise_occurrence":0,"exercise_template_id":"5E7B90D2","exercise_title":"Triceps Pushdown","id":"c9f0de4b1281","kind":"reps_target_changed","label":"Triceps Pushdown: reps target 12 → 15 (sets 1–3)","path":"exercises[3].sets[0..2].reps","short":"reps target 12 → 15 (sets 1–3)","significance":"major"},{"after":null,"before":{"exercise_template_id":"8D21A6C3","sets":3},"detail":"20 kg · 12–15 reps; 20 kg · 12–15 reps; 20 kg · 12–15 reps","exercise_occurrence":0,"exercise_template_id":"8D21A6C3","exercise_title":"Cable Fly (Cable)","id":"33b1a076108a","kind":"exercise_removed","label":"Cable Fly (Cable): removed (was 3 sets)","path":"exercises[2]","short":"removed (was 3 sets)","significance":"major"}],"confidence":"exact","evidence":{"adherence":{"sessions_after":2,"sessions_before":12,"sessions_per_week_after":3.3,"sessions_per_week_before":3.0,"weeks_after":0.61,"weeks_before":4.0},"as_of":"2026-12-27T12:00:00Z","boundary_at":"2026-12-23T06:00:00Z","caveats":["Small sample: 6 routine sessions before vs 2 after. Each window holds at most 6 sessions; each exercise card lists its own eligible e1RM session counts.","This snapshot contains 7 changes. A difference after it cannot be attributed to a single edit on its own.","RPE was recorded on fewer than 3 sets in at least one window, so no RPE median is reported.","6 working sets above 12 reps were left out of the estimated 1RM.","Hevy's API does not include sleep, nutrition, stress or heart rate, so none of those are adjusted for.","The after window covers only 4 days, so sessions per week is a rough extrapolation.","Loads and reps are self-selected, and sessions are not a controlled trial.","Medians summarise the sessions; they are not a significance test, and with a sample this small noise can move them.","This card describes what was logged before and after the change. It does not show that the edit is what produced the difference."],"change":{"count":7,"headline":"Routine renamed \"Push A\" → \"Push A · Hypertrophy Block\", Folder \"Upper Body\" → \"Hypertrophy Block\" · Incline Dumbbell Press: added (3 sets) · Overhead Press (Barbell): superset formed with Triceps Pushdown · +2 more"},"control":{"candidates":[{"occurrence":0,"template_id":"05293BCA"}],"counts":{"candidates":1,"descriptive_only":1,"eligible":0,"excluded":0},"descriptive":[{"delta_pct":1.3,"e1rm_after":120.3,"e1rm_before":118.8,"exercise_sessions":{"after":2,"before":6},"n_after":2,"n_before":6,"occurrence":0,"reason":"descriptive only · n=6 vs n=2 (fewer than 3 eligible e1RM sessions on the after side)","routine_sessions":{"after":2,"before":6},"template_id":"05293BCA","title":"Bench Press (Barbell)"}],"details":[],"median_delta_pct":null,"median_includes":"eligible control lifts only: at least 3 eligible e1RM sessions on each side","note":"No control lift has at least 3 eligible e1RM sessions on each side, so there is no control median or flag. Descriptive only: Bench Press (Barbell) +1.3% (n=6 vs n=2 eligible e1RM sessions).","similar_move_detected":false,"skipped":[],"template_ids":[],"titles":[]},"evidence":[{"date":"2026-12-23T09:00:00Z","exercise_title":"Incline Dumbbell Press","sets_text":["30×10","30×10","30×9"],"window":"after","workout_id":"push-2026-12-23"},{"date":"2026-12-25T09:00:00Z","exercise_title":"Incline Dumbbell Press","sets_text":["30×11","30×10","30×10"],"window":"after","workout_id":"push-2026-12-25"},{"date":"2026-12-09T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×10"],"window":"before","workout_id":"push-2026-12-09"},{"date":"2026-12-11T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×9"],"window":"before","workout_id":"push-2026-12-11"},{"date":"2026-12-14T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×9"],"window":"before","workout_id":"push-2026-12-14"},{"date":"2026-12-16T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×10"],"window":"before","workout_id":"push-2026-12-16"},{"date":"2026-12-18T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×9"],"window":"before","workout_id":"push-2026-12-18"},{"date":"2026-12-21T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×9"],"window":"before","workout_id":"push-2026-12-21"},{"date":"2026-12-23T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×9","47.5×9","47.5×8"],"window":"after","workout_id":"push-2026-12-23"},{"date":"2026-12-25T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×9","47.5×9","47.5×9"],"window":"after","workout_id":"push-2026-12-25"},{"date":"2026-12-09T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×11"],"window":"before","workout_id":"push-2026-12-09"},{"date":"2026-12-11T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×12"],"window":"before","workout_id":"push-2026-12-11"},{"date":"2026-12-14T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×11"],"window":"before","workout_id":"push-2026-12-14"},{"date":"2026-12-16T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×12"],"window":"before","workout_id":"push-2026-12-16"},{"date":"2026-12-18T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×11"],"window":"before","workout_id":"push-2026-12-18"},{"date":"2026-12-21T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×12"],"window":"before","workout_id":"push-2026-12-21"},{"date":"2026-12-23T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×15","27.5×14","27.5×13"],"window":"after","workout_id":"push-2026-12-23"},{"date":"2026-12-25T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×15","27.5×15","27.5×14"],"window":"after","workout_id":"push-2026-12-25"}],"excluded_exercises":[{"occurrence":0,"reason":"removed in this change","template_id":"8D21A6C3","title":"Cable Fly (Cable)"}],"exercises":[{"change_kinds":["exercise_added"],"e1rm":{"after":40.5,"before":null,"delta_pct":null,"n_after":2,"n_before":0},"eligible_e1rm_sessions":{"after":2,"before":0},"evidence_rows":[{"date":"2026-12-23T09:00:00Z","exercise_title":"Incline Dumbbell Press","sets_text":["30×10","30×10","30×9"],"window":"after","workout_id":"push-2026-12-23"},{"date":"2026-12-25T09:00:00Z","exercise_title":"Incline Dumbbell Press","sets_text":["30×11","30×10","30×10"],"window":"after","workout_id":"push-2026-12-25"}],"excluded":{"bodyweight_sets":0,"drop_sets":0,"reps_over_12":0,"warmup_sets":0},"exercise_sessions":{"after":2,"before":0},"occurrence":0,"reason":"Too early: Incline Dumbbell Press is new in this change, so there are no sessions before it (the comparison needs at least 3 eligible e1RM sessions and 2 working sets on each side).","routine_sessions":{"after":2,"before":6},"rpe":{"after":8.5,"before":null,"n_after":6,"n_before":0},"series":[{"date":"2026-12-23T09:00:00Z","e1rm":40.0,"volume":870.0,"window":"after","working_sets":3,"workout_id":"push-2026-12-23"},{"date":"2026-12-25T09:00:00Z","e1rm":41.0,"volume":930.0,"window":"after","working_sets":3,"workout_id":"push-2026-12-25"}],"sets":{"after":3.0,"before":null},"status":"not_enough_data","template_id":"0F4A7B19","title":"Incline Dumbbell Press","verdict":"too_early","verdict_label":"Too early","volume":{"after":900.0,"before":null,"delta_pct":null},"working_sets":{"after":6,"before":0}},{"change_kinds":["superset_changed"],"e1rm":{"after":61.8,"before":63.3,"delta_pct":-2.4,"n_after":2,"n_before":6},"eligible_e1rm_sessions":{"after":2,"before":6},"evidence_rows":[{"date":"2026-12-09T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×10"],"window":"before","workout_id":"push-2026-12-09"},{"date":"2026-12-11T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×9"],"window":"before","workout_id":"push-2026-12-11"},{"date":"2026-12-14T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×9"],"window":"before","workout_id":"push-2026-12-14"},{"date":"2026-12-16T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×10"],"window":"before","workout_id":"push-2026-12-16"},{"date":"2026-12-18T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×9"],"window":"before","workout_id":"push-2026-12-18"},{"date":"2026-12-21T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×10","47.5×10","47.5×9"],"window":"before","workout_id":"push-2026-12-21"},{"date":"2026-12-23T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×9","47.5×9","47.5×8"],"window":"after","workout_id":"push-2026-12-23"},{"date":"2026-12-25T09:00:00Z","exercise_title":"Overhead Press (Barbell)","sets_text":["47.5×9","47.5×9","47.5×9"],"window":"after","workout_id":"push-2026-12-25"}],"excluded":{"bodyweight_sets":0,"drop_sets":0,"reps_over_12":0,"warmup_sets":0},"exercise_sessions":{"after":2,"before":6},"occurrence":0,"reason":"Too early: Overhead Press (Barbell) has 2 eligible e1RM sessions after the change (need at least 3).","routine_sessions":{"after":2,"before":6},"rpe":{"after":9.0,"before":8.5,"n_after":6,"n_before":18},"series":[{"date":"2026-12-09T09:00:00Z","e1rm":63.3,"volume":1425.0,"window":"before","working_sets":3,"workout_id":"push-2026-12-09"},{"date":"2026-12-11T09:00:00Z","e1rm":63.3,"volume":1377.5,"window":"before","working_sets":3,"workout_id":"push-2026-12-11"},{"date":"2026-12-14T09:00:00Z","e1rm":63.3,"volume":1377.5,"window":"before","working_sets":3,"workout_id":"push-2026-12-14"},{"date":"2026-12-16T09:00:00Z","e1rm":63.3,"volume":1425.0,"window":"before","working_sets":3,"workout_id":"push-2026-12-16"},{"date":"2026-12-18T09:00:00Z","e1rm":63.3,"volume":1377.5,"window":"before","working_sets":3,"workout_id":"push-2026-12-18"},{"date":"2026-12-21T09:00:00Z","e1rm":63.3,"volume":1377.5,"window":"before","working_sets":3,"workout_id":"push-2026-12-21"},{"date":"2026-12-23T09:00:00Z","e1rm":61.8,"volume":1235.0,"window":"after","working_sets":3,"workout_id":"push-2026-12-23"},{"date":"2026-12-25T09:00:00Z","e1rm":61.8,"volume":1282.5,"window":"after","working_sets":3,"workout_id":"push-2026-12-25"}],"sets":{"after":3.0,"before":3.0},"status":"not_enough_data","template_id":"3C9E2F41","title":"Overhead Press (Barbell)","verdict":"too_early","verdict_label":"Too early","volume":{"after":1258.8,"before":1377.5,"delta_pct":-8.6},"working_sets":{"after":6,"before":18}},{"change_kinds":["superset_changed","reps_target_changed"],"e1rm":{"after":null,"before":38.5,"delta_pct":null,"n_after":0,"n_before":6},"eligible_e1rm_sessions":{"after":0,"before":6},"evidence_rows":[{"date":"2026-12-09T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×11"],"window":"before","workout_id":"push-2026-12-09"},{"date":"2026-12-11T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×12"],"window":"before","workout_id":"push-2026-12-11"},{"date":"2026-12-14T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×11"],"window":"before","workout_id":"push-2026-12-14"},{"date":"2026-12-16T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×12"],"window":"before","workout_id":"push-2026-12-16"},{"date":"2026-12-18T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×11"],"window":"before","workout_id":"push-2026-12-18"},{"date":"2026-12-21T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×12","27.5×12","27.5×12"],"window":"before","workout_id":"push-2026-12-21"},{"date":"2026-12-23T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×15","27.5×14","27.5×13"],"window":"after","workout_id":"push-2026-12-23"},{"date":"2026-12-25T09:00:00Z","exercise_title":"Triceps Pushdown","sets_text":["27.5×15","27.5×15","27.5×14"],"window":"after","workout_id":"push-2026-12-25"}],"excluded":{"bodyweight_sets":0,"drop_sets":0,"reps_over_12":6,"warmup_sets":0},"exercise_sessions":{"after":2,"before":6},"occurrence":0,"reason":"Too early: no eligible weighted working sets for Triceps Pushdown on one side (after: 0 of 3 eligible e1RM sessions; weight above 0 and 1–12 reps are needed for an estimated 1RM).","routine_sessions":{"after":2,"before":6},"rpe":{"after":null,"before":null,"n_after":0,"n_before":0},"series":[{"date":"2026-12-09T09:00:00Z","e1rm":38.5,"volume":962.5,"window":"before","working_sets":3,"workout_id":"push-2026-12-09"},{"date":"2026-12-11T09:00:00Z","e1rm":38.5,"volume":990.0,"window":"before","working_sets":3,"workout_id":"push-2026-12-11"},{"date":"2026-12-14T09:00:00Z","e1rm":38.5,"volume":962.5,"window":"before","working_sets":3,"workout_id":"push-2026-12-14"},{"date":"2026-12-16T09:00:00Z","e1rm":38.5,"volume":990.0,"window":"before","working_sets":3,"workout_id":"push-2026-12-16"},{"date":"2026-12-18T09:00:00Z","e1rm":38.5,"volume":962.5,"window":"before","working_sets":3,"workout_id":"push-2026-12-18"},{"date":"2026-12-21T09:00:00Z","e1rm":38.5,"volume":990.0,"window":"before","working_sets":3,"workout_id":"push-2026-12-21"},{"date":"2026-12-23T09:00:00Z","e1rm":null,"volume":1155.0,"window":"after","working_sets":3,"workout_id":"push-2026-12-23"},{"date":"2026-12-25T09:00:00Z","e1rm":null,"volume":1210.0,"window":"after","working_sets":3,"workout_id":"push-2026-12-25"}],"sets":{"after":3.0,"before":3.0},"status":"not_enough_data","template_id":"5E7B90D2","title":"Triceps Pushdown","verdict":"too_early","verdict_label":"Too early","volume":{"after":1182.5,"before":976.3,"delta_pct":21.1},"working_sets":{"after":6,"before":18}}],"input_hash":"e7e7655db7cdff2144fe960258c98e752b0c8bcfc2dfb32a908766c79a470889","method":{"adherence":"Routine-linked workouts in the 28-day window divided by the weeks covered. Coverage is clipped to the first logged routine workout and to the as-of date.","control":"Exercises in the same routine that were trained on both sides of the change, that the change did not touch, and that have eligible weighted sets on each side. A lift is identified by (exercise_template_id, occurrence ordinal), so an untouched first occurrence of a repeated template stays a control candidate when a later occurrence is changed. A control lift enters the control median and flag only with at least 3 eligible e1RM sessions on each side; a lift with fewer is shown as descriptive only (n=X vs n=Y) and left out of the median and flag. Flagged when the overall verdict is improved or regressed and an eligible unchanged lift moves in the same direction as the primary affected lift (the measured lift with the largest absolute change) by at least max(2.0%, 50% of that lift's percent change). A flagged control lift means the change is not isolated evidence.","e1rm_eligible_sets":"Type normal or failure, weight above 0, 1 to 12 reps. Warm-up sets and drop sets are excluded from the estimated 1RM.","e1rm_formula":"Epley, weight_kg × (1 + reps / 30), on the best eligible working set of a session.","exercise_key":"Routine exercises, affected exercises, evidence series, workout exercises and control-group candidates are all matched by (exercise_template_id, occurrence ordinal). When a routine lists the same template twice, each occurrence is scored and controlled separately; the second occurrence is labelled (occurrence 2).","max_sessions_per_window":6,"median_rule":"Odd count: the middle value. Even count: the mean of the two middle values.","min_sessions_per_side":3,"min_sessions_scope":"Counted per exercise: an eligible e1RM session is a routine session in the window where that exercise was logged and had at least one eligible working set (type normal or failure, weight above 0, 1 to 12 reps). The routine session count alone never qualifies a lift.","min_working_sets_per_side":2,"overall_verdict":"Across the affected lifts: too_early if no affected lift has enough data; mixed if at least one measured lift is improved and at least one other measured lift is regressed; otherwise improved or regressed if any measured lift is improved or regressed; otherwise flat (No clear change).","rounding":"Per-session estimated 1RM and volume load are rounded half-up to 0.1; window medians are rounded half-up to 0.1. Percent change = (after − before) ÷ before × 100, computed on the rounded medians and rounded half-up to 0.1. The verdict, the control-group median and the control-group flag all use those rounded figures.","sample_counts":"Each exercise card reports three counts per side: routine sessions in the window sample, exercise sessions (sessions that logged that exercise), and eligible e1RM sessions (sessions with at least one eligible working set).","threshold_pct":2.0,"verdicts":{"flat (No clear change)":"Median estimated 1RM change > −2.0% and < +2.0% (evaluated after too_early is ruled out).","improved":"Median estimated 1RM change ≥ +2.0% (evaluated after too_early is ruled out).","mixed":"Overall verdict only: at least one measured affected lift is improved and at least one other measured affected lift is regressed.","regressed":"Median estimated 1RM change ≤ −2.0% (evaluated after too_early is ruled out).","too_early":"Checked first for each affected lift: fewer than 3 eligible e1RM sessions for that exercise, or fewer than 2 working sets for that exercise, on one side; or no eligible weighted working sets for an estimated 1RM."},"volume_load":"Sum of weight_kg × reps over working sets and drop sets. Sets without a weight are left out and counted in the caveats.","window_days":28,"windows":"Before: up to the 6 most recent routine sessions in the 28 days before the change. After: the first 6 routine sessions in the 28 days after it, up to the as-of date.","working_sets":"Sets of type normal or failure. Drop sets are counted in volume load only. Warm-up sets are excluded from all metrics."},"overall":{"delta_pct":null,"headline":"Too early: Overhead Press (Barbell) has 2 eligible e1RM sessions after the change (need at least 3).","label":"Too early","primary_template_id":null,"primary_title":null,"verdict":"too_early"},"previous_capture_at":"2026-10-26T06:00:00Z","routine_id":"pl-push-a","routine_title":"Push A · Hypertrophy Block","schema":"evidence/1","windows":{"after":{"end":"2026-12-27T12:00:00Z","start":"2026-12-23T06:00:00Z"},"before":{"end":"2026-12-23T06:00:00Z","start":"2026-11-25T06:00:00Z"},"routine_sessions":{"after":2,"before":6},"sample_sessions":{"after":2,"before":6},"samples":{"after":{"end":"2026-12-25T09:00:00Z","start":"2026-12-23T09:00:00Z"},"before":{"end":"2026-12-21T09:00:00Z","start":"2026-12-09T09:00:00Z"}}}},"evidence_overall":{"delta_pct":null,"headline":"Too early: Overhead Press (Barbell) has 2 eligible e1RM sessions after the change (need at least 3).","label":"Too early","primary_template_id":null,"primary_title":null,"verdict":"too_early"},"exercise_count":4,"hash":"9dfcd324d54eb1702affce6b1fb87595e46b1300a93277bb189120ee0b3afc1f","hash_full":"9dfcd324d54eb1702affce6b1fb87595e46b1300a93277bb189120ee0b3afc1f","hash_short":"9dfcd324","hevy_updated_at":"2026-12-23T05:30:00Z","is_current":true,"key":"snap-3","label":"v3","payload_changed_no_structural_diff":false,"position":3,"set_count":13,"source":"snapshot","structure":[{"set_types":["normal","normal","normal","normal"],"sets":4,"template_id":"05293BCA","title":"Bench Press (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"0F4A7B19","title":"Incline Dumbbell Press"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"3C9E2F41","title":"Overhead Press (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"5E7B90D2","title":"Triceps Pushdown"}],"summary":{"headline":"Routine renamed \"Push A\" → \"Push A · Hypertrophy Block\", Folder \"Upper Body\" → \"Hypertrophy Block\" · Incline Dumbbell Press: added (3 sets) · Overhead Press (Barbell): superset formed with Triceps Pushdown · +2 more","labels":["Routine renamed \"Push A\" → \"Push A · Hypertrophy Block\"","Folder \"Upper Body\" → \"Hypertrophy Block\"","Incline Dumbbell Press: added (3 sets)","Overhead Press (Barbell): superset formed with Triceps Pushdown","Triceps Pushdown: superset formed with Overhead Press (Barbell)","Triceps Pushdown: reps target 12 → 15 (sets 1–3)","Cable Fly (Cable): removed (was 3 sets)"],"major":5,"minor":2,"sections":[{"count":2,"text":"Routine renamed \"Push A\" → \"Push A · Hypertrophy Block\", Folder \"Upper Body\" → \"Hypertrophy Block\"","title":"Routine"},{"count":1,"text":"added (3 sets)","title":"Incline Dumbbell Press"},{"count":1,"text":"superset formed with Triceps Pushdown","title":"Overhead Press (Barbell)"},{"count":2,"text":"superset formed with Overhead Press (Barbell), reps target 12 → 15 (sets 1–3)","title":"Triceps Pushdown"},{"count":1,"text":"removed (was 3 sets)","title":"Cable Fly (Cable)"}],"total":7},"title":"Push A · Hypertrophy Block","version":3}],"folder_id":2,"folder_title":"Hypertrophy Block","last_session_at":"2026-12-25T09:00:00Z","latest_version":3,"progression_count":12,"progressions":[{"at":"2026-10-09T09:00:00Z","e1rm_delta_pct":2.5,"from":{"e1rm":100.0,"reps":10,"weight_kg":75},"kind":"progression","label":"Bench Press (Barbell): 75 kg × 10 → 75 kg × 11 (estimated 1RM 100 → 102.5 kg)","occurrence":0,"template_id":"05293BCA","title":"Bench Press (Barbell)","to":{"e1rm":102.5,"reps":11,"weight_kg":75},"workout_id":"push-2026-10-09"},{"at":"2026-10-19T09:00:00Z","e1rm_delta_pct":2.4,"from":{"e1rm":106.7,"reps":10,"weight_kg":80},"kind":"progression","label":"Bench Press (Barbell): 80 kg × 10 → 80 kg × 11 (estimated 1RM 106.7 → 109.3 kg)","occurrence":0,"template_id":"05293BCA","title":"Bench Press (Barbell)","to":{"e1rm":109.3,"reps":11,"weight_kg":80},"workout_id":"push-2026-10-19"},{"at":"2026-10-23T09:00:00Z","e1rm_delta_pct":2.5,"from":{"e1rm":60.0,"reps":10,"weight_kg":45},"kind":"progression","label":"Overhead Press (Barbell): 45 kg × 10 → 45 kg × 11 (estimated 1RM 60 → 61.5 kg)","occurrence":0,"template_id":"3C9E2F41","title":"Overhead Press (Barbell)","to":{"e1rm":61.5,"reps":11,"weight_kg":45},"workout_id":"push-2026-10-23"},{"at":"2026-11-02T09:00:00Z","e1rm_delta_pct":2.7,"from":{"e1rm":111.0,"reps":7,"weight_kg":90},"kind":"progression","label":"Bench Press (Barbell): 90 kg × 7 → 90 kg × 8 (estimated 1RM 111 → 114 kg)","occurrence":0,"template_id":"05293BCA","title":"Bench Press (Barbell)","to":{"e1rm":114.0,"reps":8,"weight_kg":90},"workout_id":"push-2026-11-02"},{"at":"2026-11-09T09:00:00Z","e1rm_delta_pct":2.7,"from":{"e1rm":114.1,"reps":7,"weight_kg":92.5},"kind":"progression","label":"Bench Press (Barbell): 92.5 kg × 7 → 92.5 kg × 8 (estimated 1RM 114.1 → 117.2 kg)","occurrence":0,"template_id":"05293BCA","title":"Bench Press (Barbell)","to":{"e1rm":117.2,"reps":8,"weight_kg":92.5},"workout_id":"push-2026-11-09"},{"at":"2026-11-18T09:00:00Z","e1rm_delta_pct":2.6,"from":{"e1rm":117.2,"reps":7,"weight_kg":95},"kind":"progression","label":"Bench Press (Barbell): 95 kg × 7 → 95 kg × 8 (estimated 1RM 117.2 → 120.3 kg)","occurrence":0,"template_id":"05293BCA","title":"Bench Press (Barbell)","to":{"e1rm":120.3,"reps":8,"weight_kg":95},"workout_id":"push-2026-11-18"},{"at":"2026-11-23T09:00:00Z","e1rm_delta_pct":5.5,"from":{"e1rm":60.0,"reps":10,"weight_kg":45},"kind":"progression","label":"Overhead Press (Barbell): 45 kg × 10 → 47.5 kg × 10 (estimated 1RM 60 → 63.3 kg)","occurrence":0,"template_id":"3C9E2F41","title":"Overhead Press (Barbell)","to":{"e1rm":63.3,"reps":10,"weight_kg":47.5},"workout_id":"push-2026-11-23"},{"at":"2026-11-23T09:00:00Z","e1rm_delta_pct":12.5,"from":{"e1rm":28.0,"reps":12,"weight_kg":20},"kind":"progression","label":"Cable Fly (Cable): 20 kg × 12 → 22.5 kg × 12 (estimated 1RM 28 → 31.5 kg)","occurrence":0,"template_id":"8D21A6C3","title":"Cable Fly (Cable)","to":{"e1rm":31.5,"reps":12,"weight_kg":22.5},"workout_id":"push-2026-11-23"},{"at":"2026-11-23T09:00:00Z","e1rm_delta_pct":10.0,"from":{"e1rm":35.0,"reps":12,"weight_kg":25},"kind":"progression","label":"Triceps Pushdown: 25 kg × 12 → 27.5 kg × 12 (estimated 1RM 35 → 38.5 kg)","occurrence":0,"template_id":"5E7B90D2","title":"Triceps Pushdown","to":{"e1rm":38.5,"reps":12,"weight_kg":27.5},"workout_id":"push-2026-11-23"},{"at":"2026-12-02T09:00:00Z","e1rm_delta_pct":2.6,"from":{"e1rm":117.2,"reps":7,"weight_kg":95},"kind":"progression","label":"Bench Press (Barbell): 95 kg × 7 → 95 kg × 8 (estimated 1RM 117.2 → 120.3 kg)","occurrence":0,"template_id":"05293BCA","title":"Bench Press (Barbell)","to":{"e1rm":120.3,"reps":8,"weight_kg":95},"workout_id":"push-2026-12-02"},{"at":"2026-12-16T09:00:00Z","e1rm_delta_pct":2.6,"from":{"e1rm":117.2,"reps":7,"weight_kg":95},"kind":"progression","label":"Bench Press (Barbell): 95 kg × 7 → 95 kg × 8 (estimated 1RM 117.2 → 120.3 kg)","occurrence":0,"template_id":"05293BCA","title":"Bench Press (Barbell)","to":{"e1rm":120.3,"reps":8,"weight_kg":95},"workout_id":"push-2026-12-16"},{"at":"2026-12-25T09:00:00Z","e1rm_delta_pct":2.5,"from":{"e1rm":40.0,"reps":10,"weight_kg":30},"kind":"progression","label":"Incline Dumbbell Press: 30 kg × 10 → 30 kg × 11 (estimated 1RM 40 → 41 kg)","occurrence":0,"template_id":"0F4A7B19","title":"Incline Dumbbell Press","to":{"e1rm":41.0,"reps":11,"weight_kg":30},"workout_id":"push-2026-12-25"}],"recent_progressions":[{"at":"2026-11-23T09:00:00Z","e1rm_delta_pct":5.5,"from":{"e1rm":60.0,"reps":10,"weight_kg":45},"kind":"progression","label":"Overhead Press (Barbell): 45 kg × 10 → 47.5 kg × 10 (estimated 1RM 60 → 63.3 kg)","occurrence":0,"template_id":"3C9E2F41","title":"Overhead Press (Barbell)","to":{"e1rm":63.3,"reps":10,"weight_kg":47.5},"workout_id":"push-2026-11-23"},{"at":"2026-11-23T09:00:00Z","e1rm_delta_pct":12.5,"from":{"e1rm":28.0,"reps":12,"weight_kg":20},"kind":"progression","label":"Cable Fly (Cable): 20 kg × 12 → 22.5 kg × 12 (estimated 1RM 28 → 31.5 kg)","occurrence":0,"template_id":"8D21A6C3","title":"Cable Fly (Cable)","to":{"e1rm":31.5,"reps":12,"weight_kg":22.5},"workout_id":"push-2026-11-23"},{"at":"2026-11-23T09:00:00Z","e1rm_delta_pct":10.0,"from":{"e1rm":35.0,"reps":12,"weight_kg":25},"kind":"progression","label":"Triceps Pushdown: 25 kg × 12 → 27.5 kg × 12 (estimated 1RM 35 → 38.5 kg)","occurrence":0,"template_id":"5E7B90D2","title":"Triceps Pushdown","to":{"e1rm":38.5,"reps":12,"weight_kg":27.5},"workout_id":"push-2026-11-23"},{"at":"2026-12-02T09:00:00Z","e1rm_delta_pct":2.6,"from":{"e1rm":117.2,"reps":7,"weight_kg":95},"kind":"progression","label":"Bench Press (Barbell): 95 kg × 7 → 95 kg × 8 (estimated 1RM 117.2 → 120.3 kg)","occurrence":0,"template_id":"05293BCA","title":"Bench Press (Barbell)","to":{"e1rm":120.3,"reps":8,"weight_kg":95},"workout_id":"push-2026-12-02"},{"at":"2026-12-16T09:00:00Z","e1rm_delta_pct":2.6,"from":{"e1rm":117.2,"reps":7,"weight_kg":95},"kind":"progression","label":"Bench Press (Barbell): 95 kg × 7 → 95 kg × 8 (estimated 1RM 117.2 → 120.3 kg)","occurrence":0,"template_id":"05293BCA","title":"Bench Press (Barbell)","to":{"e1rm":120.3,"reps":8,"weight_kg":95},"workout_id":"push-2026-12-16"},{"at":"2026-12-25T09:00:00Z","e1rm_delta_pct":2.5,"from":{"e1rm":40.0,"reps":10,"weight_kg":30},"kind":"progression","label":"Incline Dumbbell Press: 30 kg × 10 → 30 kg × 11 (estimated 1RM 40 → 41 kg)","occurrence":0,"template_id":"0F4A7B19","title":"Incline Dumbbell Press","to":{"e1rm":41.0,"reps":11,"weight_kg":30},"workout_id":"push-2026-12-25"}],"routine_id":"pl-push-a","routine_title":"Push A · Hypertrophy Block","sessions_total":36,"snapshot_count":3,"transient":[]},"title":"Push A · Hypertrophy Block"},{"folder_title":"Upper Body","id":"pl-pull-a","snapshots":[{"canonical":"{\"exercises\":[{\"exercise_template_id\":\"B2D5F801\",\"index\":0,\"pinned_notes\":[],\"rest_seconds\":120,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":null},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":null},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":8,\"type\":\"normal\",\"weight_kg\":null}],\"superset_id\":null,\"title\":\"Pull Up (Bodyweight)\"},{\"exercise_template_id\":\"C3E60812\",\"index\":1,\"pinned_notes\":[],\"rest_seconds\":90,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":10,\"type\":\"normal\",\"weight_kg\":60},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":10,\"type\":\"normal\",\"weight_kg\":60},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":10,\"type\":\"normal\",\"weight_kg\":60}],\"superset_id\":null,\"title\":\"Barbell Row\"},{\"exercise_template_id\":\"D4F71A23\",\"index\":2,\"pinned_notes\":[],\"rest_seconds\":60,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":15,\"type\":\"normal\",\"weight_kg\":25},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":15,\"type\":\"normal\",\"weight_kg\":25},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":15,\"type\":\"normal\",\"weight_kg\":25}],\"superset_id\":null,\"title\":\"Face Pull\"},{\"exercise_template_id\":\"E5082B34\",\"index\":3,\"pinned_notes\":[],\"rest_seconds\":60,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":14},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":14},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":14}],\"superset_id\":null,\"title\":\"Hammer Curl (Dumbbell)\"}],\"folder_id\":1,\"id\":\"pl-pull-a\",\"title\":\"Pull A\",\"type\":\"routine\",\"v\":1}","captured_at":"2026-10-12T06:00:00Z","hash":"0021defcb22290ca963ac476d398c9228f791098e2a53ee1022caffd3adc8fcd","version":1}],"timeline":{"as_of":"2026-12-27T12:00:00Z","covered_reconstructed":[{"at":"2026-10-06T09:00:00Z","by_snapshot":1,"kind":"initial"}],"current_matches_last_session":true,"entries":[{"at":"2026-10-12T06:00:00Z","captured_at":"2026-10-12T06:00:00Z","changes":[],"confidence":"exact","evidence":null,"evidence_overall":null,"exercise_count":4,"hash":"0021defcb22290ca963ac476d398c9228f791098e2a53ee1022caffd3adc8fcd","hash_full":"0021defcb22290ca963ac476d398c9228f791098e2a53ee1022caffd3adc8fcd","hash_short":"0021defc","hevy_updated_at":"2026-10-05T12:00:00Z","is_current":true,"key":"snap-1","label":"v1","payload_changed_no_structural_diff":false,"position":0,"set_count":12,"source":"snapshot","structure":[{"set_types":["normal","normal","normal"],"sets":3,"template_id":"B2D5F801","title":"Pull Up (Bodyweight)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"C3E60812","title":"Barbell Row"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"D4F71A23","title":"Face Pull"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"E5082B34","title":"Hammer Curl (Dumbbell)"}],"summary":{"headline":"First snapshot captured: 4 exercises · 12 sets","labels":[],"major":0,"minor":0,"total":0},"title":"Pull A","version":1}],"folder_id":1,"folder_title":"Upper Body","last_session_at":"2026-12-24T09:00:00Z","latest_version":1,"progression_count":6,"progressions":[{"at":"2026-10-27T09:00:00Z","e1rm_delta_pct":4.1,"from":{"e1rm":80.0,"reps":10,"weight_kg":60},"kind":"progression","label":"Barbell Row: 60 kg × 10 → 62.5 kg × 10 (estimated 1RM 80 → 83.3 kg)","occurrence":0,"template_id":"C3E60812","title":"Barbell Row","to":{"e1rm":83.3,"reps":10,"weight_kg":62.5},"workout_id":"pull-2026-10-27"},{"at":"2026-10-27T09:00:00Z","e1rm_delta_pct":7.1,"from":{"e1rm":19.6,"reps":12,"weight_kg":14},"kind":"progression","label":"Hammer Curl (Dumbbell): 14 kg × 12 → 15 kg × 12 (estimated 1RM 19.6 → 21 kg)","occurrence":0,"template_id":"E5082B34","title":"Hammer Curl (Dumbbell)","to":{"e1rm":21.0,"reps":12,"weight_kg":15},"workout_id":"pull-2026-10-27"},{"at":"2026-11-17T09:00:00Z","e1rm_delta_pct":4.1,"from":{"e1rm":83.3,"reps":10,"weight_kg":62.5},"kind":"progression","label":"Barbell Row: 62.5 kg × 10 → 65 kg × 10 (estimated 1RM 83.3 → 86.7 kg)","occurrence":0,"template_id":"C3E60812","title":"Barbell Row","to":{"e1rm":86.7,"reps":10,"weight_kg":65},"workout_id":"pull-2026-11-17"},{"at":"2026-11-17T09:00:00Z","e1rm_delta_pct":6.7,"from":{"e1rm":21.0,"reps":12,"weight_kg":15},"kind":"progression","label":"Hammer Curl (Dumbbell): 15 kg × 12 → 16 kg × 12 (estimated 1RM 21 → 22.4 kg)","occurrence":0,"template_id":"E5082B34","title":"Hammer Curl (Dumbbell)","to":{"e1rm":22.4,"reps":12,"weight_kg":16},"workout_id":"pull-2026-11-17"},{"at":"2026-12-08T09:00:00Z","e1rm_delta_pct":3.8,"from":{"e1rm":86.7,"reps":10,"weight_kg":65},"kind":"progression","label":"Barbell Row: 65 kg × 10 → 67.5 kg × 10 (estimated 1RM 86.7 → 90 kg)","occurrence":0,"template_id":"C3E60812","title":"Barbell Row","to":{"e1rm":90.0,"reps":10,"weight_kg":67.5},"workout_id":"pull-2026-12-08"},{"at":"2026-12-08T09:00:00Z","e1rm_delta_pct":6.3,"from":{"e1rm":22.4,"reps":12,"weight_kg":16},"kind":"progression","label":"Hammer Curl (Dumbbell): 16 kg × 12 → 17 kg × 12 (estimated 1RM 22.4 → 23.8 kg)","occurrence":0,"template_id":"E5082B34","title":"Hammer Curl (Dumbbell)","to":{"e1rm":23.8,"reps":12,"weight_kg":17},"workout_id":"pull-2026-12-08"}],"recent_progressions":[{"at":"2026-10-27T09:00:00Z","e1rm_delta_pct":4.1,"from":{"e1rm":80.0,"reps":10,"weight_kg":60},"kind":"progression","label":"Barbell Row: 60 kg × 10 → 62.5 kg × 10 (estimated 1RM 80 → 83.3 kg)","occurrence":0,"template_id":"C3E60812","title":"Barbell Row","to":{"e1rm":83.3,"reps":10,"weight_kg":62.5},"workout_id":"pull-2026-10-27"},{"at":"2026-10-27T09:00:00Z","e1rm_delta_pct":7.1,"from":{"e1rm":19.6,"reps":12,"weight_kg":14},"kind":"progression","label":"Hammer Curl (Dumbbell): 14 kg × 12 → 15 kg × 12 (estimated 1RM 19.6 → 21 kg)","occurrence":0,"template_id":"E5082B34","title":"Hammer Curl (Dumbbell)","to":{"e1rm":21.0,"reps":12,"weight_kg":15},"workout_id":"pull-2026-10-27"},{"at":"2026-11-17T09:00:00Z","e1rm_delta_pct":4.1,"from":{"e1rm":83.3,"reps":10,"weight_kg":62.5},"kind":"progression","label":"Barbell Row: 62.5 kg × 10 → 65 kg × 10 (estimated 1RM 83.3 → 86.7 kg)","occurrence":0,"template_id":"C3E60812","title":"Barbell Row","to":{"e1rm":86.7,"reps":10,"weight_kg":65},"workout_id":"pull-2026-11-17"},{"at":"2026-11-17T09:00:00Z","e1rm_delta_pct":6.7,"from":{"e1rm":21.0,"reps":12,"weight_kg":15},"kind":"progression","label":"Hammer Curl (Dumbbell): 15 kg × 12 → 16 kg × 12 (estimated 1RM 21 → 22.4 kg)","occurrence":0,"template_id":"E5082B34","title":"Hammer Curl (Dumbbell)","to":{"e1rm":22.4,"reps":12,"weight_kg":16},"workout_id":"pull-2026-11-17"},{"at":"2026-12-08T09:00:00Z","e1rm_delta_pct":3.8,"from":{"e1rm":86.7,"reps":10,"weight_kg":65},"kind":"progression","label":"Barbell Row: 65 kg × 10 → 67.5 kg × 10 (estimated 1RM 86.7 → 90 kg)","occurrence":0,"template_id":"C3E60812","title":"Barbell Row","to":{"e1rm":90.0,"reps":10,"weight_kg":67.5},"workout_id":"pull-2026-12-08"},{"at":"2026-12-08T09:00:00Z","e1rm_delta_pct":6.3,"from":{"e1rm":22.4,"reps":12,"weight_kg":16},"kind":"progression","label":"Hammer Curl (Dumbbell): 16 kg × 12 → 17 kg × 12 (estimated 1RM 22.4 → 23.8 kg)","occurrence":0,"template_id":"E5082B34","title":"Hammer Curl (Dumbbell)","to":{"e1rm":23.8,"reps":12,"weight_kg":17},"workout_id":"pull-2026-12-08"}],"routine_id":"pl-pull-a","routine_title":"Pull A","sessions_total":24,"snapshot_count":1,"transient":[]},"title":"Pull A"},{"folder_title":"Upper Body","id":"pl-legs-a","snapshots":[{"canonical":"{\"exercises\":[{\"exercise_template_id\":\"F6193C45\",\"index\":0,\"pinned_notes\":[],\"rest_seconds\":180,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":100},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":100},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":{\"end\":8,\"start\":5},\"reps\":null,\"type\":\"normal\",\"weight_kg\":100}],\"superset_id\":null,\"title\":\"Squat (Barbell)\"},{\"exercise_template_id\":\"072A4D56\",\"index\":1,\"pinned_notes\":[],\"rest_seconds\":120,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":10,\"type\":\"normal\",\"weight_kg\":80},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":10,\"type\":\"normal\",\"weight_kg\":80},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":10,\"type\":\"normal\",\"weight_kg\":80}],\"superset_id\":null,\"title\":\"Romanian Deadlift (Barbell)\"},{\"exercise_template_id\":\"183B5E67\",\"index\":2,\"pinned_notes\":[],\"rest_seconds\":90,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":120},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":120},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":12,\"type\":\"normal\",\"weight_kg\":120}],\"superset_id\":null,\"title\":\"Leg Press\"},{\"exercise_template_id\":\"3A5D7089\",\"index\":3,\"pinned_notes\":[],\"rest_seconds\":60,\"sets\":[{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":0,\"rep_range\":null,\"reps\":15,\"type\":\"normal\",\"weight_kg\":60},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":1,\"rep_range\":null,\"reps\":15,\"type\":\"normal\",\"weight_kg\":60},{\"custom_metric\":null,\"distance_meters\":null,\"duration_seconds\":null,\"index\":2,\"rep_range\":null,\"reps\":15,\"type\":\"normal\",\"weight_kg\":60}],\"superset_id\":null,\"title\":\"Calf Raise\"}],\"folder_id\":1,\"id\":\"pl-legs-a\",\"title\":\"Legs A\",\"type\":\"routine\",\"v\":1}","captured_at":"2026-10-12T06:00:00Z","hash":"a2bae3262f2240b2a196eb74b95e2393ccca34852eeb903cf27792403b7122f8","version":1}],"timeline":{"as_of":"2026-12-27T12:00:00Z","covered_reconstructed":[{"at":"2026-10-10T09:00:00Z","by_snapshot":1,"kind":"initial"}],"current_matches_last_session":true,"entries":[{"at":"2026-10-12T06:00:00Z","captured_at":"2026-10-12T06:00:00Z","changes":[],"confidence":"exact","evidence":null,"evidence_overall":null,"exercise_count":4,"hash":"a2bae3262f2240b2a196eb74b95e2393ccca34852eeb903cf27792403b7122f8","hash_full":"a2bae3262f2240b2a196eb74b95e2393ccca34852eeb903cf27792403b7122f8","hash_short":"a2bae326","hevy_updated_at":"2026-10-05T12:05:00Z","is_current":true,"key":"snap-1","label":"v1","payload_changed_no_structural_diff":false,"position":0,"set_count":12,"source":"snapshot","structure":[{"set_types":["normal","normal","normal"],"sets":3,"template_id":"F6193C45","title":"Squat (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"072A4D56","title":"Romanian Deadlift (Barbell)"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"183B5E67","title":"Leg Press"},{"set_types":["normal","normal","normal"],"sets":3,"template_id":"3A5D7089","title":"Calf Raise"}],"summary":{"headline":"First snapshot captured: 4 exercises · 12 sets","labels":[],"major":0,"minor":0,"total":0},"title":"Legs A","version":1}],"folder_id":1,"folder_title":"Upper Body","last_session_at":"2026-12-26T09:00:00Z","latest_version":1,"progression_count":9,"progressions":[{"at":"2026-10-31T09:00:00Z","e1rm_delta_pct":2.4,"from":{"e1rm":126.7,"reps":8,"weight_kg":100},"kind":"progression","label":"Squat (Barbell): 100 kg × 8 → 102.5 kg × 8 (estimated 1RM 126.7 → 129.8 kg)","occurrence":0,"template_id":"F6193C45","title":"Squat (Barbell)","to":{"e1rm":129.8,"reps":8,"weight_kg":102.5},"workout_id":"legs-2026-10-31"},{"at":"2026-10-31T09:00:00Z","e1rm_delta_pct":3.1,"from":{"e1rm":106.7,"reps":10,"weight_kg":80},"kind":"progression","label":"Romanian Deadlift (Barbell): 80 kg × 10 → 82.5 kg × 10 (estimated 1RM 106.7 → 110 kg)","occurrence":0,"template_id":"072A4D56","title":"Romanian Deadlift (Barbell)","to":{"e1rm":110.0,"reps":10,"weight_kg":82.5},"workout_id":"legs-2026-10-31"},{"at":"2026-10-31T09:00:00Z","e1rm_delta_pct":4.2,"from":{"e1rm":168.0,"reps":12,"weight_kg":120},"kind":"progression","label":"Leg Press: 120 kg × 12 → 125 kg × 12 (estimated 1RM 168 → 175 kg)","occurrence":0,"template_id":"183B5E67","title":"Leg Press","to":{"e1rm":175.0,"reps":12,"weight_kg":125},"workout_id":"legs-2026-10-31"},{"at":"2026-11-21T09:00:00Z","e1rm_delta_pct":2.5,"from":{"e1rm":129.8,"reps":8,"weight_kg":102.5},"kind":"progression","label":"Squat (Barbell): 102.5 kg × 8 → 105 kg × 8 (estimated 1RM 129.8 → 133 kg)","occurrence":0,"template_id":"F6193C45","title":"Squat (Barbell)","to":{"e1rm":133.0,"reps":8,"weight_kg":105},"workout_id":"legs-2026-11-21"},{"at":"2026-11-21T09:00:00Z","e1rm_delta_pct":3.0,"from":{"e1rm":110.0,"reps":10,"weight_kg":82.5},"kind":"progression","label":"Romanian Deadlift (Barbell): 82.5 kg × 10 → 85 kg × 10 (estimated 1RM 110 → 113.3 kg)","occurrence":0,"template_id":"072A4D56","title":"Romanian Deadlift (Barbell)","to":{"e1rm":113.3,"reps":10,"weight_kg":85},"workout_id":"legs-2026-11-21"},{"at":"2026-11-21T09:00:00Z","e1rm_delta_pct":4.0,"from":{"e1rm":175.0,"reps":12,"weight_kg":125},"kind":"progression","label":"Leg Press: 125 kg × 12 → 130 kg × 12 (estimated 1RM 175 → 182 kg)","occurrence":0,"template_id":"183B5E67","title":"Leg Press","to":{"e1rm":182.0,"reps":12,"weight_kg":130},"workout_id":"legs-2026-11-21"},{"at":"2026-12-12T09:00:00Z","e1rm_delta_pct":2.4,"from":{"e1rm":133.0,"reps":8,"weight_kg":105},"kind":"progression","label":"Squat (Barbell): 105 kg × 8 → 107.5 kg × 8 (estimated 1RM 133 → 136.2 kg)","occurrence":0,"template_id":"F6193C45","title":"Squat (Barbell)","to":{"e1rm":136.2,"reps":8,"weight_kg":107.5},"workout_id":"legs-2026-12-12"},{"at":"2026-12-12T09:00:00Z","e1rm_delta_pct":3.0,"from":{"e1rm":113.3,"reps":10,"weight_kg":85},"kind":"progression","label":"Romanian Deadlift (Barbell): 85 kg × 10 → 87.5 kg × 10 (estimated 1RM 113.3 → 116.7 kg)","occurrence":0,"template_id":"072A4D56","title":"Romanian Deadlift (Barbell)","to":{"e1rm":116.7,"reps":10,"weight_kg":87.5},"workout_id":"legs-2026-12-12"},{"at":"2026-12-12T09:00:00Z","e1rm_delta_pct":3.8,"from":{"e1rm":182.0,"reps":12,"weight_kg":130},"kind":"progression","label":"Leg Press: 130 kg × 12 → 135 kg × 12 (estimated 1RM 182 → 189 kg)","occurrence":0,"template_id":"183B5E67","title":"Leg Press","to":{"e1rm":189.0,"reps":12,"weight_kg":135},"workout_id":"legs-2026-12-12"}],"recent_progressions":[{"at":"2026-11-21T09:00:00Z","e1rm_delta_pct":2.5,"from":{"e1rm":129.8,"reps":8,"weight_kg":102.5},"kind":"progression","label":"Squat (Barbell): 102.5 kg × 8 → 105 kg × 8 (estimated 1RM 129.8 → 133 kg)","occurrence":0,"template_id":"F6193C45","title":"Squat (Barbell)","to":{"e1rm":133.0,"reps":8,"weight_kg":105},"workout_id":"legs-2026-11-21"},{"at":"2026-11-21T09:00:00Z","e1rm_delta_pct":3.0,"from":{"e1rm":110.0,"reps":10,"weight_kg":82.5},"kind":"progression","label":"Romanian Deadlift (Barbell): 82.5 kg × 10 → 85 kg × 10 (estimated 1RM 110 → 113.3 kg)","occurrence":0,"template_id":"072A4D56","title":"Romanian Deadlift (Barbell)","to":{"e1rm":113.3,"reps":10,"weight_kg":85},"workout_id":"legs-2026-11-21"},{"at":"2026-11-21T09:00:00Z","e1rm_delta_pct":4.0,"from":{"e1rm":175.0,"reps":12,"weight_kg":125},"kind":"progression","label":"Leg Press: 125 kg × 12 → 130 kg × 12 (estimated 1RM 175 → 182 kg)","occurrence":0,"template_id":"183B5E67","title":"Leg Press","to":{"e1rm":182.0,"reps":12,"weight_kg":130},"workout_id":"legs-2026-11-21"},{"at":"2026-12-12T09:00:00Z","e1rm_delta_pct":2.4,"from":{"e1rm":133.0,"reps":8,"weight_kg":105},"kind":"progression","label":"Squat (Barbell): 105 kg × 8 → 107.5 kg × 8 (estimated 1RM 133 → 136.2 kg)","occurrence":0,"template_id":"F6193C45","title":"Squat (Barbell)","to":{"e1rm":136.2,"reps":8,"weight_kg":107.5},"workout_id":"legs-2026-12-12"},{"at":"2026-12-12T09:00:00Z","e1rm_delta_pct":3.0,"from":{"e1rm":113.3,"reps":10,"weight_kg":85},"kind":"progression","label":"Romanian Deadlift (Barbell): 85 kg × 10 → 87.5 kg × 10 (estimated 1RM 113.3 → 116.7 kg)","occurrence":0,"template_id":"072A4D56","title":"Romanian Deadlift (Barbell)","to":{"e1rm":116.7,"reps":10,"weight_kg":87.5},"workout_id":"legs-2026-12-12"},{"at":"2026-12-12T09:00:00Z","e1rm_delta_pct":3.8,"from":{"e1rm":182.0,"reps":12,"weight_kg":130},"kind":"progression","label":"Leg Press: 130 kg × 12 → 135 kg × 12 (estimated 1RM 182 → 189 kg)","occurrence":0,"template_id":"183B5E67","title":"Leg Press","to":{"e1rm":189.0,"reps":12,"weight_kg":135},"workout_id":"legs-2026-12-12"}],"routine_id":"pl-legs-a","routine_title":"Legs A","sessions_total":12,"snapshot_count":1,"transient":[]},"title":"Legs A"}],"syncs":[{"at":"2026-10-12T06:00:00Z","new_folders":[{"hash":"f44c0032bfc099d845adea70b57e35f0f126b427fcb0cbd621324693e5deae57","id":1,"title":"Upper Body"}],"new_snapshots":[{"captured_at":"2026-10-12T06:00:00Z","hash":"e2df25bb58b170213cba92b10a9368f8b0b3791d2d72125c466dfbfd3aba86fb","routine_id":"pl-push-a","title":"Push A","version":1},{"captured_at":"2026-10-12T06:00:00Z","hash":"0021defcb22290ca963ac476d398c9228f791098e2a53ee1022caffd3adc8fcd","routine_id":"pl-pull-a","title":"Pull A","version":1},{"captured_at":"2026-10-12T06:00:00Z","hash":"a2bae3262f2240b2a196eb74b95e2393ccca34852eeb903cf27792403b7122f8","routine_id":"pl-legs-a","title":"Legs A","version":1}],"templates":14,"unchanged_routines":[]},{"at":"2026-10-26T06:00:00Z","new_folders":[],"new_snapshots":[{"captured_at":"2026-10-26T06:00:00Z","hash":"2ee3f40de6f5d027e1c30dea2844bb36cf75a74b35e001e86ba2f6d7ec4c6821","routine_id":"pl-push-a","title":"Push A","version":2}],"templates":14,"unchanged_routines":["pl-pull-a","pl-legs-a"]},{"at":"2026-12-23T06:00:00Z","new_folders":[{"hash":"171ed4d1fca108beeeef51a8c617cf9c43b2e602348cff25467b80c109ac42db","id":2,"title":"Hypertrophy Block"}],"new_snapshots":[{"captured_at":"2026-12-23T06:00:00Z","hash":"9dfcd324d54eb1702affce6b1fb87595e46b1300a93277bb189120ee0b3afc1f","routine_id":"pl-push-a","title":"Push A · Hypertrophy Block","version":3}],"templates":14,"unchanged_routines":["pl-pull-a","pl-legs-a"]}]}</script>
+<script>
+(function(){
+  "use strict";
+  var data = JSON.parse(document.getElementById("demo-data").textContent);
+  var state = {routine: data.routines[0].id, view: "timeline", boundary: null};
+
+  function qsa(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+  function routinePanel(id){ return document.querySelector('[data-routine-panel="' + id + '"]'); }
+
+  function defaultBoundary(routineId){
+    var r = data.routines.filter(function(x){ return x.id === routineId; })[0];
+    var candidates = r.timeline.entries.filter(function(e){ return e.source === "snapshot" && e.version > 1; });
+    if(!candidates.length) return null;
+    var improved = candidates.filter(function(e){ return e.evidence_overall && e.evidence_overall.verdict === "improved"; });
+    return (improved.length ? improved[improved.length - 1] : candidates[candidates.length - 1]).key;
+  }
+
+  function apply(moveFocus){
+    qsa(".routine-btn").forEach(function(b){
+      var selected = b.getAttribute("data-routine") === state.routine;
+      b.setAttribute("aria-selected", selected ? "true" : "false");
+      b.tabIndex = selected ? 0 : -1;
+    });
+    qsa(".routine-panel").forEach(function(p){
+      p.hidden = p.getAttribute("data-routine-panel") !== state.routine;
+    });
+    var panel = routinePanel(state.routine);
+    qsa(".view-tab").forEach(function(t){
+      var v = t.getAttribute("data-view");
+      t.setAttribute("aria-selected", v === state.view ? "true" : "false");
+      t.tabIndex = v === state.view ? 0 : -1;
+      if(v !== "methods" && panel){
+        var vp = panel.querySelector('[data-view-panel="' + v + '"]');
+        if(vp && vp.id) t.setAttribute("aria-controls", vp.id);
+      }
+    });
+    var isMethods = state.view === "methods";
+    var tlRoot = document.getElementById("view-timeline");
+    var mRoot = document.getElementById("view-methods");
+    if(tlRoot) tlRoot.hidden = isMethods;
+    if(mRoot) mRoot.hidden = !isMethods;
+    qsa("[data-view-panel]", panel).forEach(function(vp){
+      vp.hidden = isMethods || vp.getAttribute("data-view-panel") !== state.view;
+    });
+    // A routine with a single snapshot has no comparison boundary; the empty
+    // states use the sentinel "none", so normalise null/undefined to match.
+    var boundaryKey = state.boundary || "none";
+    qsa("[data-diff-for]", panel).forEach(function(el){
+      el.hidden = el.getAttribute("data-diff-for") !== boundaryKey;
+    });
+    qsa("[data-evidence-for]", panel).forEach(function(el){
+      el.hidden = el.getAttribute("data-evidence-for") !== boundaryKey;
+    });
+    // View tabs keep focus on the active tab when chosen by click or keyboard.
+    // Only a transition started outside the tab list (a "View diff" or "Did it
+    // work?" button inside a panel) moves focus to the main landmark.
+    if(moveFocus){
+      var main = document.getElementById("main");
+      if(main) main.focus({preventScroll:true});
+    }
+  }
+
+  function go(view, boundary, moveFocus){
+    state.view = view;
+    if(boundary) state.boundary = boundary;
+    if(!state.boundary) state.boundary = defaultBoundary(state.routine);
+    apply(moveFocus);
+    var heading = document.querySelector('[data-routine-panel="' + state.routine + '"] [data-view-panel="' + view + '"]');
+    if(heading && heading.scrollIntoView) heading.scrollIntoView({block:"start"});
+  }
+
+  qsa(".routine-btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.routine = b.getAttribute("data-routine");
+      state.boundary = defaultBoundary(state.routine);
+      if(state.view !== "methods") state.view = "timeline";
+      apply();
+    });
+    b.addEventListener("keydown", function(ev){
+      var tabs = qsa(".routine-btn"); var i = tabs.indexOf(b); var n = null;
+      if(ev.key === "ArrowRight"){ n = tabs[(i + 1) % tabs.length]; }
+      else if(ev.key === "ArrowLeft"){ n = tabs[(i - 1 + tabs.length) % tabs.length]; }
+      else if(ev.key === "Home"){ n = tabs[0]; }
+      else if(ev.key === "End"){ n = tabs[tabs.length - 1]; }
+      if(n){ ev.preventDefault(); n.focus(); n.click(); }
+    });
+  });
+  qsa(".view-tab").forEach(function(t){
+    t.addEventListener("click", function(){ go(t.getAttribute("data-view")); });
+    t.addEventListener("keydown", function(ev){
+      var tabs = qsa(".view-tab"); var i = tabs.indexOf(t);
+      if(ev.key === "ArrowRight"){ ev.preventDefault(); tabs[(i+1)%tabs.length].focus(); tabs[(i+1)%tabs.length].click(); }
+      if(ev.key === "ArrowLeft"){ ev.preventDefault(); tabs[(i-1+tabs.length)%tabs.length].focus(); tabs[(i-1+tabs.length)%tabs.length].click(); }
+      if(ev.key === "Home"){ ev.preventDefault(); tabs[0].focus(); tabs[0].click(); }
+      if(ev.key === "End"){ ev.preventDefault(); tabs[tabs.length-1].focus(); tabs[tabs.length-1].click(); }
+    });
+  });
+  document.addEventListener("click", function(ev){
+    var t = ev.target.closest ? ev.target.closest("[data-goto-view]") : null;
+    if(t){ ev.preventDefault(); go(t.getAttribute("data-goto-view"), t.getAttribute("data-boundary"), true); return; }
+    var c = ev.target.closest ? ev.target.closest("[data-copy-summary]") : null;
+    if(c){
+      var key = c.getAttribute("data-copy-summary");
+      var ta = document.getElementById("summary-" + key);
+      var text = ta ? ta.value : "";
+      var status = c.closest("[data-diff-for]").querySelector(".copy-status");
+      function done(ok){ if(status) status.textContent = ok ? "Summary copied." : "Copy is blocked here. Use Download JSON instead."; }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(legacyCopy()); });
+      } else { done(legacyCopy()); }
+      function legacyCopy(){
+        if(!ta) return false;
+        try {
+          ta.focus(); ta.select();
+          var ok = document.execCommand("copy");
+          ta.blur();
+          return ok;
+        } catch (e) { return false; }
+      }
+      return;
+    }
+    var d = ev.target.closest ? ev.target.closest("[data-download-routine]") : null;
+    if(d){
+      var rid = d.getAttribute("data-download-routine");
+      var payload = JSON.stringify(exportFor(rid), null, 2);
+      var blob = new Blob([payload], {type: "application/json"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "program-ledger-" + rid + ".json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+      return;
+    }
+    var v = ev.target.closest ? ev.target.closest("[data-verify]") : null;
+    if(v){
+      var ver = v.getAttribute("data-verify");
+      var scope = v.closest("[data-diff-for]") || document;
+      var r = data.routines.filter(function(x){ return x.id === state.routine; })[0];
+      var snap = r.snapshots.filter(function(s){ return "v" + s.version === ver; })[0];
+      var st = scope.querySelector('[data-verify-status="' + ver + '"]');
+      if(!snap || !st) return;
+      try {
+        var got = sha256Hex(snap.canonical);
+        if(got === snap.hash){
+          st.textContent = "Match ✓ " + got.slice(0, 8) + "… (recomputed in your browser)";
+          st.className = "verify-status ok";
+        } else {
+          st.textContent = "Mismatch: " + got.slice(0, 8) + "… ≠ " + snap.hash.slice(0, 8) + "…";
+          st.className = "verify-status bad";
+        }
+      } catch (e) {
+        st.textContent = "Could not verify in this browser";
+        st.className = "verify-status bad";
+      }
+    }
+  });
+
+  function exportFor(rid){
+    var r = data.routines.filter(function(x){ return x.id === rid; })[0];
+    return {
+      routine_id: rid, as_of: data.meta.as_of, digest: data.digest,
+      snapshots: r.snapshots.map(function(s){
+        return {version: s.version, captured_at: s.captured_at, hash: s.hash, canonical_json: s.canonical};
+      }),
+      timeline: r.timeline
+    };
+  }
+
+  // Pure-JS SHA-256 (UTF-8 input) for the in-page Verify button.
+  var K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  function rotr(x, n){ return (x >>> n) | (x << (32 - n)); }
+  function sha256Hex(str){
+    var bytes = new TextEncoder().encode(str);
+    var H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+    var l = bytes.length;
+    var padded = Math.ceil((l + 9) / 64) * 64;
+    var buf = new Uint8Array(padded);
+    buf.set(bytes); buf[l] = 0x80;
+    var dv = new DataView(buf.buffer);
+    var bitLenHi = Math.floor(l / 0x20000000);
+    var bitLenLo = (l << 3) >>> 0;
+    dv.setUint32(padded - 8, bitLenHi);
+    dv.setUint32(padded - 4, bitLenLo);
+    var W = new Uint32Array(64);
+    for(var off = 0; off < padded; off += 64){
+      for(var i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4);
+      for(var i2 = 16; i2 < 64; i2++){
+        var s0 = rotr(W[i2-15],7) ^ rotr(W[i2-15],18) ^ (W[i2-15] >>> 3);
+        var s1 = rotr(W[i2-2],17) ^ rotr(W[i2-2],19) ^ (W[i2-2] >>> 10);
+        W[i2] = (W[i2-16] + s0 + W[i2-7] + s1) >>> 0;
+      }
+      var a=H[0], b=H[1], c=H[2], d=H[3], e=H[4], f=H[5], g=H[6], h=H[7];
+      for(var j = 0; j < 64; j++){
+        var S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[j] + W[j]) >>> 0;
+        var S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+      H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+    }
+    var out = "";
+    for(var k = 0; k < 8; k++){ out += ("00000000" + H[k].toString(16)).slice(-8); }
+    return out;
+  }
+  window.__pl_sha256 = sha256Hex;
+  window.__pl_state = state;
+  window.__pl_go = go;
+
+  state.boundary = defaultBoundary(state.routine);
+  apply();
+})();
+</script>
+</body>
+</html>
